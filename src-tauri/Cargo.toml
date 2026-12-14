@@ -1,0 +1,41 @@
+[package]
+name = "jianzhu"
+version = "0.1.0"
+description = "笺注：本地优先的古籍阅读学习工具"
+authors = ["jianzhu"]
+license = "MIT"
+repository = "https://github.com/bcgvvj6-dev/jianzhu"
+edition = "2024"
+rust-version = "1.92"
+
+[lib]
+name = "jianzhu_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2.8.0", features = [] }
+
+# Rust 侧：官方插件（fs / sql / dialog / opener）+ 少量自研命令（commands/）
+[dependencies]
+tauri = { version = "2.13.0", features = [] }
+# generate_context! 宏展开后要用 serde_json；不显式声明会在编译期报「cannot find serde_json」
+serde_json = "1"
+# 命令的返回值要序列化（derive Serialize）；与 tauri 自身的 serde 同一版本
+serde = { version = "1", features = ["derive"] }
+tauri-plugin-fs = "2"
+tauri-plugin-sql = { version = "2.7.0", features = ["sqlite"] }
+tauri-plugin-dialog = "2"
+tauri-plugin-opener = "2"
+# 同步（P4）：WebDAV 传输只做四个动词，合并逻辑全在前端 core（可单测）。
+# 用 rustls 而不是 native-tls —— Android 上没有 OpenSSL，schannel/openssl 都不可用（见 D-112）。
+reqwest = { version = "0.13", default-features = false, features = [
+  "rustls",
+  "webpki-roots",
+  "charset",
+  "http2",
+] }
+
+# 凭证：WebDAV 密码只进系统钥匙串，不进 SQLite、不进 IPC 日志（方案 §9.4）。
+# Android 没有 keyring 后端，故按 target 排除；Android 侧等 Keystore 桥（B-091）再接。
+[target.'cfg(not(target_os = "android"))'.dependencies]
+keyring = { version = "3", features = ["windows-native", "apple-native", "linux-native"] }

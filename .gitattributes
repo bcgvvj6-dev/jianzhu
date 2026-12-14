@@ -1,0 +1,27 @@
+# 统一换行符：仓库内一律 LF，检出到 Windows 时按需转换
+* text=auto eol=lf
+
+# 二进制：不做换行符转换、不做文本 diff
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.ico  binary
+*.icns binary
+*.pdf  binary
+*.docx binary
+*.woff2 binary
+*.ttf  binary
+*.exe  binary
+*.apk  binary
+*.jks  binary
+
+# 第三方运行时资源（构建时由 scripts/sync-*.mjs 同步，不入库）
+public/pdfjs/**  linguist-vendored
+public/ocr/**    linguist-vendored
+public/fonts/**  linguist-vendored
+
+# 测试夹具：给 GitHub 语言统计降权，避免 PDF 抢走仓库语言占比
+fixtures/** linguist-documentation
+
+# 文档
+*.md linguist-detectable=true

@@ -1,0 +1,68 @@
+/* ==========================================================================
+   安全区（Android edge-to-edge / 刘海屏 / 底部手势条）
+   --------------------------------------------------------------------------
+   背景：targetSdk 36 起 Android 强制 edge-to-edge，Tauri 2 模板也默认开启，
+   WebView 会直接铺到系统栏下面。若不做避让，软件顶栏被状态栏压住，而且
+   触摸会被系统栏截走——按钮「看得见点不到」就是这么来的（D-099）。
+
+   做法分两半，避免和已有的窄屏断点打架：
+   - **上下**：顶栏自己把状态栏垫进 padding-top，背景一并铺过去（不再盖一层垫片：
+     垫片哪怕 pointer-events: none，也多一层可能吃掉触摸的覆盖）。
+   - **左右**：由 .app-shell 统一让位。不写进顶栏，是因为顶栏在 480/720/760px
+     三档断点各有一套水平内边距，覆盖它会挤掉窄屏本来就紧张的横向空间（D-093）。
+
+   桌面端 env() 全为 0，本文件的 calc 退化成原值，布局零变化。
+   ========================================================================== */
+
+:root {
+  /* viewport-fit=cover 时才有值；桌面 / 浏览器普通标签页恒为 0px */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+}
+
+/* 横向安全区：整个应用让位一次，顶栏、正文、标签栏一起右移 */
+.app-shell {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding-left: var(--safe-left);
+  padding-right: var(--safe-right);
+}
+
+.app-shell > * {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+/* ---------- 顶栏：让出状态栏 / 刘海，背景一并铺过去 ----------
+   基值与 styles.css 的默认档一致（书架 10px、阅读器 8px、词典 8px）；
+   窄屏断点会把它压到 5–6px，这里多出的 2–3px 在真机上不可见，
+   但换来「一处定义、不必在每个断点里重复安全区」的简单。 */
+.home__bar {
+  padding-top: calc(10px + var(--safe-top));
+}
+
+.reader__bar,
+.dict__bar {
+  padding-top: calc(8px + var(--safe-top));
+}
+
+/* ---------- 底栏：让出手势条 ---------- */
+.tabbar {
+  padding-bottom: calc(6px + var(--safe-bottom));
+}
+
+/* ---------- 贴底浮层：别压在手势条上 ---------- */
+.bottom-docked {
+  padding-bottom: calc(var(--p-space-3) + var(--safe-bottom));
+}
+
+/* ---------- 全屏弹层：避开刘海与手势条 ---------- */
+.meta-dialog {
+  padding-top: calc(16px + var(--safe-top));
+  padding-bottom: calc(16px + var(--safe-bottom));
+  padding-left: calc(16px + var(--safe-left));
+  padding-right: calc(16px + var(--safe-right));
+}

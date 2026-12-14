@@ -1,0 +1,43 @@
+/* ==========================================================================
+   组件令牌（Component）—— 只给「一类组件」用的短名，值全部来自语义层。
+   作用：同一个按钮在顶栏、侧栏、弹层里要长得一样时，改这里一处即可；
+   美术重构时也不必逐个组件去找 padding 与圆角。
+
+   约束：组件令牌只允许引用 var(--surface-* / --text-* / --border-* / --p-*)，
+   不允许出现字面色值——lint-tokens.mjs 会检查本文件里的裸色值。
+   ========================================================================== */
+
+:root {
+  /* 按钮 */
+  --btn-bg: var(--surface-raised);
+  --btn-fg: var(--text-primary);
+  --btn-border: var(--border-subtle);
+  --btn-radius: var(--p-radius-sm);
+  --btn-padding-y: 6px;
+  --btn-padding-x: 14px;
+
+  /* 顶栏 / 底栏 */
+  --bar-bg: var(--surface-raised);
+  --bar-border: var(--border-strong);
+  --bar-padding-y: var(--p-space-2);
+  --bar-padding-x: var(--p-space-3);
+  --bar-gap: var(--p-space-2);
+
+  /* 面板（侧栏、设置面板） */
+  --panel-bg: var(--surface-raised);
+  --panel-border: var(--border-subtle);
+  --panel-padding: var(--p-space-3);
+
+  /* 浮层菜单 */
+  --menu-bg: var(--surface-overlay);
+  --menu-border: var(--border-subtle);
+  --menu-radius: var(--p-radius-sm);
+  --menu-shadow: var(--p-shadow-panel);
+  --menu-padding: var(--p-space-1);
+
+  /* 卡片（批注卡、词条卡） */
+  --card-bg: var(--surface-raised);
+  --card-border: var(--border-subtle);
+  --card-radius: var(--p-radius-sm);
+  --card-padding: var(--p-space-2);
+}

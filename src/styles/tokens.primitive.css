@@ -1,0 +1,212 @@
+/* ==========================================================================
+   原始令牌（Primitive）—— 只放「值」，不放「用途」。
+   规则：这一层可以被主题覆盖（themes/*.css），组件与页面一律不直接引用这里的
+   `--p-*`；需要颜色请用 tokens.semantic.css 里的语义名（--surface-page 等）。
+   历史变量（--paper / --ink / --line …）仍留在本层：它们是 5000 行 styles.css
+   与 core/settings.ts 的 THEME_VARS 共同依赖的名字，语义层反过来引用它们，
+   这样「夜读」内联覆盖仍然有效（详见 docs/ARCHITECTURE.md 第八节）。
+   ========================================================================== */
+
+:root {
+  /* ---------- 纸 ---------- */
+  --paper: #efe6d0;
+  --paper-deep: #e2d5b9;
+  --paper-raised: #f8f2e3;
+  --paper-warm: #f6efdc;
+  --paper-cool: #e5d9c0;
+  /* 顶栏 / 标签栏那条竹片与签匣的底色 */
+  --paper-bar: #e3d6b6;
+  /* 纸阶：顶栏渐变、卡片、案面各取一档。名字按「用在哪」而不是明度排序，
+     因为这几档明度接近、用途固定，按明度排反而记不住。 */
+  --paper-hi: #f9f3e4;
+  --paper-lo: #efe5ce;
+  --paper-card: #fbf6e9;
+  --paper-card-lo: #f0e6d0;
+  --paper-sheet-hi: #fcf7ea;
+  --paper-sheet-lo: #f1e7d1;
+  --paper-cream: #fffaf0;
+  --paper-cream-lo: #f8f1e1;
+  --paper-cream-soft: #f6efe2;
+  --paper-tray: #f0e6cd;
+  --paper-tray-deep: #e4d9bd;
+  --white: #fff;
+  --black: #000;
+
+  /* ---------- 墨 ---------- */
+  --ink: #2a2721;
+  --ink-soft: #57503f;
+  --ink-faint: #8a7f6a;
+  --ink-inverse: #fdf3e2;
+
+  /* ---------- 线与面 ---------- */
+  --line: #d3c5a6;
+  --line-strong: #b09d76;
+  --accent: #3d6b5a;
+  /* 主按钮：深绿两档 + 悬停更亮一档（比主色暗，才压得住纸底） */
+  --accent-deep-hi: #3c5c4e;
+  --accent-deep-lo: #314c41;
+  --accent-deep-edge: #2a4339;
+  --accent-bright-hi: #45755f;
+  --accent-bright-lo: #365c4d;
+  --accent-on: #f4efdf;
+  --accent-on-soft: #f6f1e1;
+  /* 按下态 / 悬停态的中性墨 */
+  --ink-hover: #3a332d;
+
+  /* ---------- 竹牍 ---------- */
+  --bamboo: #d9c9a3;
+  --bamboo-deep: #c3b18b;
+  --bamboo-line: #b09d76;
+  --bamboo-edge: #9c8960;
+  --bamboo-green: #6e7f5f;
+  /* 竹色按钮（.btn--on）：按下态就是一段竹片 */
+  --bamboo-btn-hi: #e3d5b3;
+  --bamboo-btn-lo: #d6c6a0;
+  --bamboo-btn-lo-2: #d8c8a4;
+
+  /* ---------- 朱（印、编绳、书口线） ---------- */
+  --cord: #9a4632;
+  --cord-deep: #a9432c;
+  --cord-dark: #8f2f24;
+  --cord-darker: #7a2318;
+  --cord-hover: #a03a2c;
+
+  /* ---------- 金（状态色：当前标签、主按钮、焦点环） ---------- */
+  --gold: #b8922f;
+  --gold-deep: #8a6a1e;
+  --gold-light: #e9d59a;
+  /* 错金颗粒的高光点（进度游标） */
+  --gold-glow: #f6ebc4;
+
+  /* ---------- 漆案（阴影与环境色） ---------- */
+  --lacquer: #2f2418;
+  --lacquer-warm: #5a2a20;
+  /* 案前缘那道漆条的顶色：比 --lacquer 亮一档，才拉得出「桌沿」的转折 */
+  --lacquer-hi: #4a3826;
+  --scorch: #a66f35;
+  --smoke: 72, 52, 26;
+
+  /* ---------- 器物：黄杨木尺（缩放条） ----------
+     木与铜是「案上的东西」，不是界面表面：纸色主题里它们就是木头与黄铜的颜色。
+     深色 / 高对比主题在 themes/*.css 里整组覆盖（夜里的木尺不能是一块发光的黄板）。 */
+  --boxwood-edge: #7a5a30;
+  --boxwood-base: #c9a163;
+  --boxwood-body: linear-gradient(180deg, #e0c188 0%, #d2ae70 26%, #c39c5e 62%, #ab8146 88%, #8c6633 100%);
+  --boxwood-grain: repeating-linear-gradient(92deg, rgba(96, 64, 26, 0.1) 0 1px, transparent 1px 6px);
+  --boxwood-shadow:
+    inset 3px 0 0 rgba(96, 64, 26, 0.22),
+    inset -3px 0 0 rgba(96, 64, 26, 0.22),
+    inset 0 1px 0 rgba(255, 249, 229, 0.8),
+    inset 0 -1px 0 rgba(80, 52, 18, 0.38),
+    0 4px 10px -6px rgba(52, 34, 12, 0.65);
+  /* 刻字：比木色深两档，加一道朝上的高光就成了「压印」 */
+  --boxwood-carve: #57401f;
+  --boxwood-carve-deep: #33240e;
+  --boxwood-carve-shadow: 0 1px 0 rgba(255, 250, 232, 0.7);
+  --boxwood-carve-hover: rgba(92, 62, 24, 0.12);
+  /* 刻度：小格（浅）与五小格一寸（深），加一层自上而下的受光 */
+  --tick-minor: repeating-linear-gradient(90deg, rgba(74, 50, 18, 0.5) 0 1px, transparent 1px 6px);
+  --tick-major: repeating-linear-gradient(90deg, rgba(48, 30, 8, 0.88) 0 1px, transparent 1px 30px);
+  --tick-sheen: linear-gradient(180deg, rgba(255, 250, 232, 0.3) 0 42%, rgba(120, 84, 38, 0.12) 100%);
+  --tick-track-moz: rgba(120, 84, 38, 0.12);
+  /* 游标：一枚小铜块，中间一道深线指刻度 */
+  --brass-edge: #6d5122;
+  --brass-base: #d9b463;
+  --brass-notch: rgba(64, 42, 14, 0.82);
+  --brass-body: linear-gradient(180deg, #f8eecd 0%, #dcbd74 38%, #b3893f 100%);
+  --brass-body-moz: linear-gradient(180deg, #f8eecd, #c9a45c 40%, #a8813a);
+  --brass-shadow:
+    0 1px 3px rgba(48, 30, 8, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.62);
+  /* 读数牌：一小块错金刻度牌，数字仍是墨色（金不做文字色） */
+  --brass-plate-border: rgba(109, 81, 34, 0.55);
+  --brass-plate-body: linear-gradient(180deg, rgba(255, 249, 226, 0.6), rgba(184, 145, 74, 0.34));
+  --brass-plate-ink: #46330f;
+  --brass-plate-shadow: 0 1px 0 rgba(255, 252, 240, 0.6);
+
+  /* ---------- 功能色（不是装饰，换主题要跟着走） ---------- */
+  /* 色相环：色相本身不是主题色，任何主题下都得是这六色 */
+  --hue-ring: linear-gradient(90deg, #f00 0%, #ff0 16.6%, #0f0 33.3%, #0ff 50%, #00f 66.6%, #f0f 83.3%, #f00 100%);
+  /* 色环内圈：饱和度 / 明度面板的两端 */
+  --wheel-sv-black: #000;
+  --wheel-sv-white: #fff;
+  /* 识别渲染的纸页底色：书页本身是白的，界面主题改的是界面不是书页 */
+  --page-white: #fff;
+  /* 橡皮预览线 */
+  --eraser-stroke: #9a8f80;
+  /* 链接跳转的脉冲（比 --gold 亮一档；DOCX 要落进 iframe，得运行时取值） */
+  --gold-pulse: #c9a227;
+  /* 卡片健康度：失效（红褐）与移位（褐） */
+  --health-lost: #8f3a2a;
+  --health-moved: #7a5426;
+
+  /* ---------- 批注三类（与 core/annotations.ts 的 CATEGORY_COLORS 同值） ---------- */
+  --explain: #2f6f73;
+  --doubt: #b23a2e;
+  --derive: #6b4e9b;
+
+  /* ---------- 透明度基准（rgb 三值，配 rgba() 用） ---------- */
+  --weave-rgb: 120, 96, 56;
+  --weave-rgb-soft: 112, 90, 54;
+  --shadow-rgb: 40, 30, 15;
+  --shadow-rgb-warm: 60, 45, 25;
+  --scrim-rgb: 20, 18, 15;
+
+  /* ---------- 纹理（纯 CSS/SVG，不引位图素材） ---------- */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)' opacity='0.42'/%3E%3C/svg%3E");
+  /* 竹纤维沿竹片长边走：横片就是横向细纹（0deg = 横线） */
+  --weave: repeating-linear-gradient(0deg, rgba(var(--weave-rgb-soft), 0.055) 0 1px, transparent 1px 4px);
+
+  /* ---------- 字体（UI 字体与内容字体分离的起点：内容字体可换，UI 跟随系统） ---------- */
+  --font-serif: 'Jianzhu OldSong', 'Songti SC', 'STSong', 'SimSun', 'Source Han Serif SC', 'Noto Serif SC', 'Songti TC', serif;
+  --font-ui: var(--font-serif);
+  --font-aux: 'FangSong', 'STFangsong', 'FangSong_GB2312', '仿宋', 'SimSun', serif;
+  /* 等宽：只给「要照着敲」的地方用（转换命令、hex 色值），正文一律不用 */
+  --font-mono: ui-monospace, 'SFMono-Regular', 'Consolas', 'Courier New', monospace;
+
+  /* ---------- 间距：8pt 网格 ---------- */
+  --p-space-1: 4px;
+  --p-space-2: 8px;
+  --p-space-3: 12px;
+  --p-space-4: 16px;
+  --p-space-5: 24px;
+  --p-space-6: 32px;
+  --p-space-7: 40px;
+  --p-space-8: 48px;
+
+  /* ---------- 字号：1.25 模数（12 / 15 / 19 / 23 / 29 / 37） ---------- */
+  --p-font-xs: 12px;
+  --p-font-sm: 13px;
+  --p-font-base: 15px;
+  --p-font-md: 19px;
+  --p-font-lg: 23px;
+  --p-font-xl: 29px;
+  --p-font-2xl: 37px;
+
+  /* ---------- 圆角 ---------- */
+  --p-radius-none: 0;
+  --p-radius-sm: 2px;
+  --p-radius-md: 4px;
+  --p-radius-lg: 8px;
+  --p-radius-pill: 999px;
+
+  /* ---------- 阴影：一层纸、一块面板、一个浮层 ---------- */
+  --p-shadow-page: 0 1px 4px rgba(var(--shadow-rgb-warm), 0.25);
+  --p-shadow-panel: 0 6px 20px rgba(var(--shadow-rgb), 0.18);
+  --p-shadow-float: 0 8px 24px rgba(var(--shadow-rgb), 0.22);
+
+  /* ---------- 层级：正文 < 装饰 < 顶栏 < 面板 < 浮层 < 菜单 < 遮罩 ---------- */
+  --p-z-content: 1;
+  --p-z-decor: 13;
+  --p-z-bar: 20;
+  --p-z-panel: 35;
+  --p-z-overlay: 50;
+  --p-z-menu: 60;
+  --p-z-modal: 70;
+  --p-z-toast: 80;
+
+  /* ---------- 动效：可被 prefers-reduced-motion 全局关掉 ---------- */
+  --p-dur-fast: 120ms;
+  --p-dur: 200ms;
+  --p-ease: cubic-bezier(0.2, 0, 0.2, 1);
+}

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  合并位置：src-tauri/gen/android/app/src/main/AndroidManifest.xml
+  把下面两个 <intent-filter> 放进 <activity android:name=".MainActivity"> 内部，
+  与已有的 LAUNCHER intent-filter 并列。
+
+  依赖两件事（init 生成的模板默认已满足，若模板改动请核对）：
+  1. activity 上有 android:launchMode="singleTask"，否则前台时再分享不会触发 onNewIntent；
+  2. 不需要任何存储权限：分享给的是 content:// 临时授权，读取后即失效。
+-->
+<intent-filter>
+  <action android:name="android.intent.action.SEND" />
+  <category android:name="android.intent.category.DEFAULT" />
+  <data android:mimeType="application/pdf" />
+  <data android:mimeType="application/vnd.openxmlformats-officedocument.wordprocessingml.document" />
+</intent-filter>
+<intent-filter>
+  <action android:name="android.intent.action.VIEW" />
+  <category android:name="android.intent.category.DEFAULT" />
+  <category android:name="android.intent.category.BROWSABLE" />
+  <data android:mimeType="application/pdf" />
+  <data android:mimeType="application/vnd.openxmlformats-officedocument.wordprocessingml.document" />
+</intent-filter>

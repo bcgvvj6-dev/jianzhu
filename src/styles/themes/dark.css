@@ -1,0 +1,216 @@
+/* ==========================================================================
+   主题：深色（`data-theme="dark"`）—— 夜间长时间阅读，纸转墨、墨转纸。
+   与阅读器内的「夜读」（core/settings.ts 的 THEME_VARS，打在 .reader 内联上）
+   同值同调：两套入口，一份色板。区别只在于作用范围——界面主题管整个应用，
+   夜读只管当前这本书的阅读器（同一本书在白天用夜读、晚上用深色界面是合理的）。
+   ========================================================================== */
+
+[data-theme='dark'] {
+  /* 纸 → 墨 */
+  --paper: #1d1b18;
+  --paper-deep: #15130f;
+  --paper-raised: #28251f;
+  --paper-warm: #26231d;
+  --paper-cool: #191712;
+  --paper-bar: #232019;
+  /* 纸阶整组压暗：顶栏渐变、卡片、案面都取这几档，漏一个就会在深色里亮出一块 */
+  --paper-hi: #2b2721;
+  --paper-lo: #221f1a;
+  --paper-card: #2a2620;
+  --paper-card-lo: #24211b;
+  --paper-sheet-hi: #2a2620;
+  --paper-sheet-lo: #232019;
+  --paper-cream: #2d2922;
+  --paper-cream-lo: #262320;
+  --paper-cream-soft: #2a261f;
+  --paper-tray: #211e19;
+  --paper-tray-deep: #1b1814;
+
+  /* 墨 → 纸 */
+  --ink: #d9d0bf;
+  --ink-soft: #aaa192;
+  --ink-faint: #7a7265;
+  --ink-inverse: #1d1b18;
+
+  --line: #3b362e;
+  --line-strong: #4a4238;
+  --accent: #7fae9d;
+
+  --bamboo: #332e25;
+  --bamboo-deep: #3d372c;
+  --bamboo-line: #4a4238;
+  --bamboo-edge: #5b5142;
+  --bamboo-green: #4a6558;
+  /* 竹色按钮（按下态 / 当前段）：深色下是一段烤暗的竹片 */
+  --bamboo-btn-hi: #3a352b;
+  --bamboo-btn-lo: #332e26;
+  --bamboo-btn-lo-2: #363027;
+
+  --cord: #8d4a3a;
+  --cord-deep: #8d4a3a;
+  --cord-dark: #a9553f;
+  --cord-darker: #7a3a2a;
+
+  --gold: #b8974f;
+  --gold-deep: #8f7130;
+  --gold-light: #d8bd78;
+
+  --scorch: #8a5a2a;
+  --smoke: 160, 146, 120;
+  --shadow-rgb: 0, 0, 0;
+  --shadow-rgb-warm: 0, 0, 0;
+  --scrim-rgb: 0, 0, 0;
+
+  --weave-rgb: 200, 190, 165;
+  --weave-rgb-soft: 200, 190, 165;
+
+  /* ---------- 器物：黄杨木尺 ----------
+     纸色主题里它是一块黄杨木；深色下那会是一块发光的黄板，夜读时刺眼。
+     整组压暗成「烤过的木头」，刻字与刻度反过来变浅（深底上要靠亮色才读得出）。 */
+  --boxwood-edge: #3a2c18;
+  --boxwood-base: #4a3a22;
+  --boxwood-body: linear-gradient(180deg, #57452a 0%, #4d3c23 26%, #43341e 62%, #382b18 88%, #2c2111 100%);
+  --boxwood-grain: repeating-linear-gradient(92deg, rgba(0, 0, 0, 0.18) 0 1px, transparent 1px 6px);
+  --boxwood-shadow:
+    inset 3px 0 0 rgba(0, 0, 0, 0.25),
+    inset -3px 0 0 rgba(0, 0, 0, 0.25),
+    inset 0 1px 0 rgba(255, 240, 200, 0.12),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.4),
+    0 4px 10px -6px rgba(0, 0, 0, 0.7);
+  --boxwood-carve: #c9b48a;
+  --boxwood-carve-deep: #e8d9b4;
+  --boxwood-carve-shadow: 0 1px 0 rgba(0, 0, 0, 0.5);
+  --boxwood-carve-hover: rgba(255, 240, 200, 0.1);
+  --tick-minor: repeating-linear-gradient(90deg, rgba(220, 200, 160, 0.35) 0 1px, transparent 1px 6px);
+  --tick-major: repeating-linear-gradient(90deg, rgba(235, 215, 175, 0.75) 0 1px, transparent 1px 30px);
+  --tick-sheen: linear-gradient(180deg, rgba(255, 245, 215, 0.08) 0 42%, rgba(0, 0, 0, 0.15) 100%);
+  --tick-track-moz: rgba(255, 240, 200, 0.1);
+  --brass-edge: #3a2c18;
+  --brass-base: #5a4726;
+  --brass-notch: rgba(20, 12, 4, 0.85);
+  --brass-body: linear-gradient(180deg, #7a6236 0%, #5f4b28 38%, #473719 100%);
+  --brass-body-moz: linear-gradient(180deg, #7a6236, #5f4b28 40%, #473719);
+  --brass-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 rgba(255, 240, 200, 0.2);
+  --brass-plate-border: rgba(200, 170, 110, 0.35);
+  --brass-plate-body: linear-gradient(180deg, rgba(255, 240, 200, 0.08), rgba(0, 0, 0, 0.25));
+  --brass-plate-ink: #d9c79a;
+  --brass-plate-shadow: 0 1px 0 rgba(0, 0, 0, 0.5);
+
+  /* 卡片健康度：深底上原色太暗，提亮一档 */
+  --health-lost: #d98f7c;
+  --health-moved: #cfa672;
+}
+
+/* 装饰层：纸色主题的顶光与压边是浅色 rgba，深色下必须整条换掉——
+   这几条不是「颜色变量」能覆盖的（渐变里写死了 rgba），所以在主题层重写。
+   只覆盖真正占满屏幕的三处：页面底、书架案面、顶栏投影。 */
+[data-theme='dark'] body {
+  background-image:
+    radial-gradient(ellipse at 16% 6%, rgba(90, 80, 62, 0.22), transparent 58%),
+    radial-gradient(ellipse at 88% 94%, rgba(0, 0, 0, 0.45), transparent 66%),
+    linear-gradient(180deg, rgba(255, 246, 224, 0.04), transparent 40%);
+}
+
+[data-theme='dark'] .home {
+  background-image:
+    radial-gradient(90% 60% at 50% -8%, rgba(120, 104, 76, 0.16), transparent 62%),
+    radial-gradient(120% 90% at 50% 50%, transparent 45%, rgba(0, 0, 0, 0.42) 100%),
+    linear-gradient(0deg, rgba(90, 42, 32, 0.22), transparent 22%),
+    radial-gradient(60% 50% at 0% 100%, rgba(90, 42, 32, 0.18), transparent 70%),
+    radial-gradient(60% 50% at 100% 100%, rgba(110, 127, 95, 0.1), transparent 70%);
+}
+
+[data-theme='dark'] .home__bar {
+  box-shadow: 0 10px 18px -12px rgba(0, 0, 0, 0.8);
+}
+
+/* ---------- 阅读器装饰层（界面深色） ----------
+   纸色主题的阅读器底纹、竹帘与书耳都是浅色 rgba 叠在纸底上；界面换成深色后
+   底色变暗而这些高光还在，会糊成一片米黄。这里整条换成夜读那套深色写法
+   （与 .reader--night 同值——那套是「本书开夜读」时用的，两条路同一份色板）。 */
+[data-theme='dark'] .reader {
+  background-image:
+    radial-gradient(120% 62% at 50% -12%, rgba(70, 64, 52, 0.5), transparent 62%),
+    radial-gradient(70% 46% at 100% 104%, rgba(0, 0, 0, 0.35), transparent 70%),
+    radial-gradient(60% 40% at 0% 100%, rgba(60, 90, 74, 0.18), transparent 72%),
+    repeating-linear-gradient(0deg, rgba(255, 246, 224, 0.1) 0 2px, transparent 2px 132px),
+    repeating-linear-gradient(90deg, rgba(255, 246, 224, 0.07) 0 1.5px, transparent 1.5px 3px, rgba(255, 246, 224, 0.03) 3px 5px, transparent 5px 13px),
+    repeating-linear-gradient(90deg, transparent 0 11px, rgba(0, 0, 0, 0.12) 11px 13px),
+    linear-gradient(90deg, rgba(255, 246, 224, 0.05), transparent 72%),
+    repeating-linear-gradient(0deg, rgba(255, 246, 224, 0.1) 0 2px, transparent 2px 132px),
+    repeating-linear-gradient(270deg, rgba(255, 246, 224, 0.07) 0 1.5px, transparent 1.5px 3px, rgba(255, 246, 224, 0.03) 3px 5px, transparent 5px 13px),
+    repeating-linear-gradient(270deg, transparent 0 11px, rgba(0, 0, 0, 0.12) 11px 13px),
+    linear-gradient(270deg, rgba(255, 246, 224, 0.05), transparent 72%);
+  background-size:
+    100% 100%,
+    100% 100%,
+    100% 100%,
+    52px 100%,
+    52px 100%,
+    52px 100%,
+    52px 100%,
+    52px 100%,
+    52px 100%;
+  background-position:
+    center top,
+    center bottom,
+    left bottom,
+    left top,
+    left top,
+    left top,
+    right top,
+    right top,
+    right top;
+  background-repeat: no-repeat;
+}
+
+[data-theme='dark'] .reader {
+    background-size:
+      100% 100%,
+      100% 100%,
+      100% 100%,
+      100% 100%,
+      100% 100%,
+      100% 100%,
+      100% 100%;
+  }
+
+[data-theme='dark'] .reader::after {
+  opacity: 0.14;
+  mix-blend-mode: screen;
+}
+
+[data-theme='dark'] .reader__curtain {
+  background-image:
+    linear-gradient(180deg, rgba(255, 246, 224, 0.14) 0%, rgba(255, 246, 224, 0) 26%, rgba(166, 111, 53, 0) 54%, rgba(166, 111, 53, 0.2) 86%, rgba(0, 0, 0, 0.4) 100%),
+    linear-gradient(90deg, transparent 58%, rgba(0, 0, 0, 0.26)),
+    linear-gradient(180deg, rgba(255, 246, 224, 0.14) 0%, rgba(255, 246, 224, 0) 26%, rgba(166, 111, 53, 0) 54%, rgba(166, 111, 53, 0.2) 86%, rgba(0, 0, 0, 0.4) 100%),
+    linear-gradient(270deg, transparent 58%, rgba(0, 0, 0, 0.26)),
+    linear-gradient(180deg, transparent, rgba(233, 213, 154, 0.34) 10%, rgba(233, 213, 154, 0.34) 90%, transparent),
+    linear-gradient(180deg, transparent, rgba(233, 213, 154, 0.34) 10%, rgba(233, 213, 154, 0.34) 90%, transparent);
+}
+
+[data-theme='dark'] .reader__ear {
+  background-image: linear-gradient(90deg, rgba(255, 246, 224, 0.06), rgba(255, 246, 224, 0.02));
+  border-right-color: rgba(255, 246, 224, 0.1);
+}
+
+[data-theme='dark'] .reader__ear {
+  background-image: linear-gradient(180deg, rgba(255, 246, 224, 0.05), transparent);
+}
+
+[data-theme='dark'] .reader__ear {
+  border-left-color: rgba(255, 246, 224, 0.1);
+  background-image: linear-gradient(270deg, rgba(255, 246, 224, 0.06), rgba(255, 246, 224, 0.02));
+}
+
+[data-theme='dark'] .reader__main::after {
+  opacity: 0.42;
+}
+
+[data-theme='dark'] .reader__main::after {
+  opacity: 0.62;
+}
+

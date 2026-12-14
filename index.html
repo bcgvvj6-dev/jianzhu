@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- viewport-fit=cover 是安全区的前提：没有它 env(safe-area-inset-*) 恒为 0。
+         user-scalable=no 关掉 WebView 自带的整页缩放——缩放由阅读器自己做
+         （双指 pinch 改的是 settings.zoom，锚在页面坐标上），否则两套缩放会打架。
+         interactive-widget=resizes-content：软键盘弹起时压缩视口而不是盖住输入框
+         （Android Chrome 108+ 认这个键；不写的话补字框 / 批注输入框会被键盘挡住）。 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no, interactive-widget=resizes-content" />
+    <link rel="icon" href="data:," />
+    <!-- 正文字体预载（D-096）：20MB 的 WOFF2 若等 CSS 解析完才开始取，
+         首屏会先排一遍系统宋体再跳字。预载让它与首屏并行，跳字基本看不见。 -->
+    <link rel="preload" href="/fonts/kinghwa-oldsong.woff2" as="font" type="font/woff2" crossorigin />
+    <title>笺注</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,70 @@
+/* ==========================================================================
+   语义令牌（Semantic）—— 组件与页面唯一允许直接引用的颜色层。
+   命名按「用途」而不是「长相」：换肤时只改这一层到原始层的映射，组件零改动。
+
+   方向说明：语义层指向原始层的历史名字（--paper / --ink …），不是反过来。
+   原因：夜读是 core/settings.ts 的 THEME_VARS 以内联变量打到阅读器根上的，
+   只有「语义层依赖原始层」时，内联覆盖才会顺着 var() 流到所有语义名里（D-098）。
+   ========================================================================== */
+
+:root {
+  /* ---------- 面 ---------- */
+  --surface-page: var(--paper);
+  --surface-page-deep: var(--paper-deep);
+  --surface-raised: var(--paper-raised);
+  --surface-bar: var(--paper-bar);
+  --surface-overlay: var(--paper-raised);
+  --surface-scrim: rgba(var(--scrim-rgb), 0.28);
+
+  /* ---------- 字 ---------- */
+  --text-primary: var(--ink);
+  --text-secondary: var(--ink-soft);
+  --text-muted: var(--ink-faint);
+  --text-inverse: var(--ink-inverse);
+  --text-on-accent: var(--ink-inverse);
+
+  /* ---------- 线 ---------- */
+  --border-subtle: var(--line);
+  --border-strong: var(--line-strong);
+  --border-accent: var(--accent);
+
+  /* ---------- 主色与状态 ---------- */
+  --accent-primary: var(--accent);
+  --accent-soft: rgba(61, 107, 90, 0.12);
+  --state-danger: var(--doubt);
+  --state-warn: var(--scorch);
+  --state-ok: var(--accent);
+  --state-idle: var(--ink-faint);
+
+  /* ---------- 批注三类 ---------- */
+  --annot-explain: var(--explain);
+  --annot-doubt: var(--doubt);
+  --annot-derive: var(--derive);
+
+  /* ---------- 焦点与选中 ---------- */
+  --focus-ring: var(--gold);
+  --selection-bg: rgba(var(--weave-rgb), 0.22);
+
+  /* ---------- 兼容别名：旧名字继续可用，新代码请用上面的语义名 ---------- */
+  --radius: var(--p-radius-sm);
+  --shadow-page: var(--p-shadow-page);
+  --shadow-panel: var(--p-shadow-panel);
+  --shadow-float: var(--p-shadow-float);
+}
+
+/* 系统层面跟随主题（表单控件、滚动条、原生菜单） */
+:root {
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+/* 动效可全局关闭：只改时长，不改结构 */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --p-dur-fast: 0ms;
+    --p-dur: 0ms;
+  }
+}

@@ -1,0 +1,5582 @@
+/* 「笺注」全局样式：竹纸底、墨字、老宋；竹牍书简为骨架，正文处克制无装饰 */
+
+/* 正文字体（D-093）：京華老宋体——复古铅字风貌，横细竖粗、三角顿角明显。
+   随包发布（scripts/sync-font-assets.mjs 同步到 public/fonts，不入版本库），
+   授权与兜底见 public/fonts/LICENSE-kinghwa-oldsong.txt。
+   font-display: swap——字体没就绪时先用系统宋体把字排出来，别让正文空白等字体。 */
+@font-face {
+  font-family: 'Jianzhu OldSong';
+  src: url('/fonts/kinghwa-oldsong.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* 色板 / 字体 / 间距 / 圆角 / 层级已抽到 src/styles/tokens.*.css（P1 令牌化）。
+   本文件从此只写「组件怎么用令牌」，不再出现字面色值（除装饰性渐变，见
+   scripts/lint-tokens.mjs 的基线）。改颜色请改 tokens，别在这里改。 */
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: var(--font-ui);
+  color: var(--ink);
+  background-color: var(--paper);
+  /* 竹纸：极淡的竖向纤维 + 边角压深的旧色 */
+  background-image:
+    radial-gradient(ellipse at 16% 6%, rgba(255, 252, 240, 0.6), transparent 58%),
+    radial-gradient(ellipse at 88% 94%, rgba(120, 95, 60, 0.12), transparent 66%),
+    linear-gradient(180deg, rgba(255, 250, 236, 0.35), transparent 40%);
+  background-attachment: fixed;
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+/* ---------- 通用控件 ---------- */
+.btn {
+  border: 1px solid var(--btn-border);
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  padding: var(--btn-padding-y) var(--btn-padding-x);
+  border-radius: var(--btn-radius);
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.btn:hover {
+  border-color: var(--ink-faint);
+}
+
+.btn:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.btn--primary {
+  background: var(--ink);
+  color: var(--paper-raised);
+  border-color: var(--ink);
+}
+
+.btn--primary:hover {
+  background: var(--ink-hover);
+}
+
+.btn--ghost {
+  background: transparent;
+  border-color: transparent;
+}
+
+.btn--ghost:hover {
+  background: rgba(0, 0, 0, 0.05);
+}
+
+.btn--on {
+  background: rgba(0, 0, 0, 0.07);
+}
+
+.input {
+  border: 1px solid var(--line);
+  background: var(--paper-raised);
+  padding: 6px 10px;
+  border-radius: var(--radius);
+  color: var(--ink);
+  outline: none;
+}
+
+.input:focus {
+  border-color: var(--accent);
+}
+
+.seg {
+  display: inline-flex;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.seg__btn {
+  border: 0;
+  background: transparent;
+  padding: 5px 12px;
+  color: var(--ink-soft);
+}
+
+.seg__btn + .seg__btn {
+  border-left: 1px solid var(--line);
+}
+
+.seg__btn--on {
+  background: var(--ink);
+  color: var(--paper-raised);
+}
+
+/* 三选一且文案较长（如横竖切换键）：收紧内边距并禁止折行 */
+.seg--compact .seg__btn {
+  padding: 5px 6px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.notice {
+  padding: 32px;
+  text-align: center;
+  color: var(--ink-soft);
+}
+
+.notice--error {
+  color: var(--doubt);
+}
+
+.notice--page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.stepper__value {
+  min-width: 48px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 书架 ---------- */
+.home {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.home__bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 24px;
+  border-bottom: 1px solid var(--line);
+}
+
+.home__bar .input,
+.home__bar .btn,
+.home__bar select {
+  height: 34px;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.home__bar .seg {
+  height: 34px;
+  align-items: stretch;
+}
+
+.home__bar .seg__btn {
+  width: 34px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 搜索框吸住左侧，工具都靠右 */
+.home__bar .home__search {
+  margin-right: auto;
+}
+
+.brand {
+  font-size: 21px;
+  letter-spacing: 0.34em;
+  margin-right: 8px;
+  padding-left: 10px;
+  position: relative;
+}
+
+/* 书名旁的一道朱绳，像竹简的编缀 */
+.brand::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.18em;
+  bottom: 0.18em;
+  width: 2px;
+  background: var(--cord);
+  opacity: 0.75;
+}
+
+.home__search {
+  flex: 1;
+  min-width: 120px;
+  max-width: 420px;
+}
+
+.home__notice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 10px 24px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  align-items: center;
+}
+
+.shelf {
+  flex: 1;
+  overflow: auto;
+  padding: 28px 24px 48px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  gap: 34px 24px;
+  align-content: start;
+}
+
+.shelf--list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.shelf .notice,
+.shelf .empty {
+  grid-column: 1 / -1;
+}
+
+.empty {
+  text-align: center;
+  padding: 64px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.empty__title {
+  font-size: 20px;
+  letter-spacing: 0.2em;
+}
+
+.empty__hint {
+  color: var(--ink-soft);
+}
+
+.book {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  cursor: pointer;
+  outline: none;
+}
+
+.book:focus-visible .book__cover {
+  outline: 2px solid var(--accent);
+}
+
+.book--grid {
+  width: 100%;
+}
+
+.book--list {
+  flex-direction: row;
+  align-items: center;
+  gap: 16px;
+  padding: 6px 8px;
+  border-radius: var(--radius);
+}
+
+.book--list:hover {
+  background: rgba(0, 0, 0, 0.04);
+}
+
+.book__cover {
+  aspect-ratio: 2 / 3;
+  background: var(--paper-deep);
+  border: 1px solid var(--line);
+  box-shadow: 0 1px 2px rgba(60, 45, 25, 0.15), inset 3px 0 0 rgba(60, 45, 25, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.book:hover .book__cover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 10px rgba(60, 45, 25, 0.22), inset 3px 0 0 rgba(60, 45, 25, 0.12);
+}
+
+.book__cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.book__cover-title {
+  writing-mode: vertical-rl;
+  font-size: 18px;
+  letter-spacing: 0.15em;
+  color: var(--ink-soft);
+  max-height: 90%;
+  overflow: hidden;
+}
+
+.book--list .book__cover {
+  width: 44px;
+  flex: none;
+}
+
+.book--list .book__cover-title {
+  font-size: 10px;
+}
+
+.book__body {
+  min-width: 0;
+}
+
+.book__title {
+  font-size: 15px;
+  letter-spacing: 0.04em;
+  overflow-wrap: anywhere;
+  line-height: 1.45;
+  /* 书名允许两行：竖排书名截成一条不如让它说完 */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.book__meta {
+  font-size: 11.5px;
+  letter-spacing: 0.04em;
+  margin-top: 2px;
+  color: var(--ink-faint);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.drop-overlay__stage {
+  font-size: 15px;
+  letter-spacing: 0.06em;
+}
+
+.drop-overlay__file {
+  max-width: 70vw;
+  font-size: 12px;
+  color: var(--ink-faint);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.drop-overlay__bar {
+  width: min(320px, 60vw);
+  height: 3px;
+  background: var(--line);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.drop-overlay__bar > span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.2s ease;
+}
+
+.drop-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(243, 236, 221, 0.9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  letter-spacing: 0.3em;
+  border: 2px dashed var(--ink-faint);
+  z-index: 50;
+  pointer-events: none;
+}
+
+.menu {
+  position: fixed;
+  z-index: var(--p-z-menu);
+  min-width: 120px;
+  background: var(--menu-bg);
+  border: 1px solid var(--menu-border);
+  border-radius: var(--menu-radius);
+  box-shadow: var(--menu-shadow);
+  padding: var(--menu-padding);
+}
+
+.menu__item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  background: transparent;
+  padding: 6px 12px;
+  border-radius: var(--radius);
+}
+
+.menu__item:hover {
+  background: rgba(0, 0, 0, 0.06);
+}
+
+/* ---------- 阅读器 ---------- */
+.reader {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.reader--empty {
+  align-items: center;
+  justify-content: center;
+}
+
+.reader__bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.reader__title {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  letter-spacing: 0.08em;
+}
+
+.reader__pager {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.input--page {
+  width: 64px;
+  text-align: center;
+  padding: 4px 6px;
+}
+
+.input--page::-webkit-outer-spin-button,
+.input--page::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.reader__total {
+  color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.pdf-view {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+}
+
+.pdf-view--rtl {
+  flex-direction: row-reverse;
+}
+
+.pdf-view .notice {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1;
+}
+
+.pdf-stage {
+  flex: 1;
+  overflow: auto;
+  display: flex;
+  justify-content: center;
+  padding: 56px;
+}
+
+.pdf-scroll {
+  flex: 1;
+  overflow: auto;
+  padding: 56px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  overscroll-behavior: contain;
+}
+
+.pdf-page {
+  position: relative;
+  background: var(--white);
+  box-shadow: 0 1px 4px rgba(60, 45, 25, 0.25);
+  flex: none;
+}
+
+.pdf-page canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* 夜读：反相页面并回转色相，保持纸色偏暖 */
+.pdf-page--night {
+  filter: invert(0.92) hue-rotate(180deg);
+}
+
+.pdf-page__error {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  color: var(--doubt);
+  background: var(--paper-deep);
+  text-align: center;
+}
+
+.pdf-nav {
+  flex: none;
+  width: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 28px;
+}
+
+.pdf-nav:hover {
+  background: rgba(0, 0, 0, 0.05);
+}
+
+.pdf-nav:disabled {
+  opacity: 0.25;
+}
+
+/* 底部标签栏 */
+.tabbar {
+  display: flex;
+  gap: 4px;
+  padding: 6px 8px;
+  border-top: 1px solid var(--line);
+  overflow-x: auto;
+  scrollbar-width: thin;
+  flex: none;
+}
+
+.tab {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 220px;
+  min-width: 0;
+  padding: 5px 8px 5px 12px;
+  border-radius: var(--radius);
+  border: 1px solid transparent;
+  color: var(--ink-soft);
+  cursor: pointer;
+  flex: none;
+}
+
+.tab:hover {
+  background: rgba(0, 0, 0, 0.05);
+}
+
+.tab--active {
+  background: var(--ink);
+  color: var(--paper-raised);
+}
+
+.tab__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: transparent;
+  flex: none;
+}
+
+.tab--active .tab__dot {
+  background: var(--accent);
+}
+
+.tab__title {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tab__close {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  padding: 0 4px;
+  font-size: 16px;
+  line-height: 1;
+  opacity: 0.7;
+}
+
+.tab__close:hover {
+  opacity: 1;
+}
+
+/* 设置面板 */
+.settings {
+  position: absolute;
+  right: 12px;
+  bottom: 52px;
+  z-index: 40;
+  width: min(360px, calc(100vw - 24px));
+  background: var(--paper-raised);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: 0 8px 28px rgba(40, 30, 15, 0.2);
+  padding: 14px 16px;
+}
+
+.settings__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+}
+
+.settings__row + .settings__row {
+  border-top: 1px solid var(--line);
+}
+
+.settings__label {
+  display: flex;
+  flex-direction: column;
+  font-size: 14px;
+}
+
+.settings__hint {
+  font-size: 11px;
+  color: var(--ink-faint);
+}
+
+.settings__control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.settings__foot {
+  font-size: 11px;
+  color: var(--ink-faint);
+  text-align: right;
+  padding-top: 8px;
+}
+
+/* ---------- 窄屏（Android 手机） ---------- */
+@media (max-width: 640px) {
+  body {
+    font-size: 14px;
+  }
+
+  .home__bar {
+    flex-wrap: wrap;
+    padding: 10px 12px;
+    gap: 8px;
+  }
+
+  .home__search {
+    order: 10;
+    flex-basis: 100%;
+    max-width: none;
+  }
+
+  .shelf {
+    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+    padding: 16px 12px 32px;
+    gap: 20px 12px;
+  }
+
+  .reader__title {
+    display: none;
+  }
+
+  .reader__bar {
+    padding: 6px 8px;
+  }
+
+  .settings {
+    right: 8px;
+    bottom: 48px;
+  }
+}
+
+/* ---------- 阶段 1：文本层、高亮、批注 ---------- */
+
+/* pdf.js 文本层：位置与尺寸由 --total-scale-factor 驱动，这里只调可见性 */
+.pdf-page .textLayer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  opacity: 1;
+  line-height: 1;
+  text-align: initial;
+  /* 选择判定走拖拽矩形 × 文本几何，原生选区会飘到行尾/页尾，故禁用 */
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.pdf-page .textLayer span,
+.pdf-page .textLayer br {
+  color: transparent;
+  position: absolute;
+  white-space: pre;
+  cursor: text;
+  transform-origin: 0% 0%;
+}
+
+.textLayer ::selection {
+  background: rgba(47, 111, 115, 0.32);
+}
+
+/* 竖向选择：拖拽层覆盖文本层 */
+.pdf-drag-layer {
+  position: absolute;
+  inset: 0;
+  /* 压在高亮层之上：已有高亮的文字仍能重新框选；单击由命中测试还原给高亮块 */
+  z-index: 5;
+  cursor: text;
+  touch-action: none;
+  /* 手指长按由我们自己的 500ms 判定接管，别让 WebView 再弹系统菜单 / 文字工具条 */
+  -webkit-touch-callout: none;
+}
+
+.pdf-drag-layer--vertical {
+  cursor: crosshair;
+}
+
+/* 输入工具（D-111）：手型下空白拖动由 JS 平移（触摸也一样，便于做惯性）；
+   框选/选中保持拦截。touch-action 统一 none，双指缩放由 usePinchZoom 接管。 */
+.pdf-drag-layer--hand {
+  cursor: grab;
+}
+.pdf-drag-layer--box {
+  touch-action: none;
+  cursor: crosshair;
+}
+.pdf-drag-layer--select {
+  touch-action: none;
+  cursor: text;
+}
+/* 框选拖出来的框：朱色虚线，与选区的青色命中块区分开 */
+.pdf-drag-marquee--box {
+  border: 1px dashed var(--cord);
+  background: color-mix(in srgb, var(--cord) 8%, transparent);
+}
+
+/* 拖拽过程中的命中预览：看到的就是将要选中的字符 */
+.pdf-hit {
+  position: absolute;
+  background: rgba(47, 111, 115, 0.26);
+  border-radius: 1px;
+  pointer-events: none;
+}
+
+.pdf-drag-marquee {
+  position: absolute;
+  background: rgba(47, 111, 115, 0.16);
+  border: 1px solid rgba(47, 111, 115, 0.55);
+  pointer-events: none;
+}
+
+/* 高亮层 */
+.highlight-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.highlight__rect {
+  position: absolute;
+  border-radius: 1px;
+  pointer-events: auto;
+  cursor: pointer;
+  mix-blend-mode: multiply;
+}
+
+.highlight--active .highlight__rect {
+  outline: 1px solid currentColor;
+}
+
+.highlight__mark {
+  position: absolute;
+  pointer-events: auto;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  font-size: 11px;
+  line-height: 1;
+  border: 1px solid;
+  border-radius: 3px;
+  background: var(--paper-raised);
+  cursor: pointer;
+}
+
+/* 页批注折角 */
+.pdf-page__fold {
+  position: absolute;
+  right: 0;
+  top: 0;
+  z-index: 7;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  background: linear-gradient(225deg, rgba(47, 111, 115, 0.85) 0 50%, transparent 50%);
+  color: var(--white);
+  font-size: 10px;
+  line-height: 1;
+  text-align: right;
+  cursor: pointer;
+}
+
+.pdf-page__fold span {
+  position: absolute;
+  right: 3px;
+  top: 2px;
+}
+
+/* 选区浮动菜单 */
+.sel-menu {
+  position: fixed;
+  z-index: 60;
+  width: 268px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper-raised);
+  box-shadow: 0 8px 24px rgba(40, 30, 15, 0.22);
+}
+
+.sel-menu__quote {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--ink-faint);
+  padding: 0 18px 6px 4px;
+  min-width: 0;
+}
+
+/* 引文自己省略，段数徽标不能被一起截掉 */
+.sel-menu__quote-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sel-menu__parts {
+  flex: none;
+  padding: 0 5px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 10px;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+.sel-menu__row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.sel-menu__cats {
+  gap: 4px;
+  padding-bottom: 6px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+}
+
+.sel-menu__cat {
+  flex: 1;
+  padding: 5px 2px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--ink-soft);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.sel-menu__cat:hover {
+  background: rgba(0, 0, 0, 0.05);
+}
+
+.sel-menu__cat--on {
+  border-color: currentColor;
+  background: rgba(0, 0, 0, 0.03);
+}
+
+.sel-menu__item {
+  flex: 1;
+  padding: 6px 2px;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.sel-menu__item:hover:not(:disabled) {
+  background: rgba(0, 0, 0, 0.06);
+}
+
+.sel-menu__item:disabled {
+  color: var(--ink-faint);
+  opacity: 0.45;
+  cursor: default;
+}
+
+.sel-menu__item--plain {
+  flex: none;
+  padding-left: 6px;
+  padding-right: 6px;
+  color: var(--ink-soft);
+  border-left: 1px solid var(--line);
+  border-radius: 0;
+}
+
+.sel-menu__mark {
+  margin-right: 3px;
+}
+
+.sel-menu__close {
+  position: absolute;
+  right: 4px;
+  top: 2px;
+  width: 20px;
+  height: 20px;
+  border: 0;
+  background: transparent;
+  color: var(--ink-faint);
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* 批注侧栏 */
+.reader__main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  position: relative;
+}
+
+.sidebar {
+  position: relative;
+  z-index: var(--p-z-panel);
+  width: min(340px, 92vw);
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  background: var(--panel-bg);
+  border-left: 1px solid var(--panel-border);
+}
+
+.sidebar__bar,
+.toc__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+  flex: none;
+}
+
+.sidebar__title,
+.toc__title {
+  font-size: 14px;
+  letter-spacing: 0.06em;
+}
+
+.sidebar__tabs {
+  display: flex;
+  border-bottom: 1px solid var(--line);
+  flex: none;
+}
+
+.sidebar__tab {
+  flex: 1;
+  padding: 8px 4px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--ink-soft);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.sidebar__tab--on {
+  font-weight: 600;
+}
+
+.sidebar__mark {
+  margin-right: 3px;
+}
+
+.sidebar__count {
+  margin-left: 4px;
+  font-size: 11px;
+  color: var(--ink-faint);
+}
+
+.sidebar__body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px;
+  font-size: 13px;
+}
+
+.sidebar__group + .sidebar__group {
+  margin-top: 14px;
+}
+
+.sidebar__scope {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-faint);
+  letter-spacing: 0.08em;
+}
+
+.sidebar__empty {
+  color: var(--ink-faint);
+  font-size: 13px;
+  text-align: center;
+  padding: 24px 8px;
+}
+
+.card {
+  border: 1px solid var(--line);
+  border-left: 3px solid transparent;
+  border-radius: var(--radius);
+  background: var(--paper);
+  padding: 9px 11px;
+  cursor: default;
+  box-shadow: 0 1px 0 rgba(120, 98, 60, 0.06);
+}
+
+.card:hover {
+  border-color: var(--bamboo-line);
+}
+
+.card + .card {
+  margin-top: 8px;
+}
+
+.card--active {
+  box-shadow: 0 0 0 1px var(--ink-faint) inset;
+}
+
+.card__head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  font-size: 12px;
+  color: var(--ink-faint);
+}
+
+/* 「链 / 定位 / ×」推到最右，类别与范围留在左 */
+.card__head .card__jump:first-of-type {
+  margin-left: auto;
+}
+
+.card__mark {
+  font-size: 13px;
+}
+
+.card__cat {
+  border: 0;
+  background: transparent;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  color: var(--ink-soft);
+  padding: 0 2px;
+  cursor: pointer;
+}
+
+.card__scope {
+  margin-left: auto;
+}
+
+.card__jump,
+.card__del {
+  border: 0;
+  background: transparent;
+  color: var(--ink-faint);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  padding: 0 4px;
+  cursor: pointer;
+}
+
+.card__del {
+  font-size: 15px;
+}
+
+.card__quote {
+  margin: 6px 0 4px;
+  padding-left: 8px;
+  border-left: 2px solid var(--line);
+  font-size: 13px;
+  color: var(--ink-soft);
+  max-height: 4.6em;
+  overflow: hidden;
+}
+
+/* 锚点切片含相邻行列时的小标记（P2-4）：只是提示，不可点 */
+.card__quote-note {
+  margin-left: 6px;
+  padding: 0 4px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--ink-faint);
+  white-space: nowrap;
+}
+
+.card__note {
+  cursor: text;
+}
+
+.card__textarea {
+  width: 100%;
+  min-height: 92px;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper-raised);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  line-height: 1.7;
+  resize: vertical;
+}
+
+.card__actions {
+  display: flex;
+  gap: 6px;
+  justify-content: flex-end;
+  padding-top: 6px;
+}
+
+.btn--mini {
+  padding: 4px 10px;
+  font-size: 12px;
+}
+
+.note {
+  font-size: 13px;
+  line-height: 1.75;
+  color: var(--ink);
+}
+
+.note > p {
+  margin: 0 0 0.4em;
+}
+
+.note > p:last-child {
+  margin-bottom: 0;
+}
+
+.note > blockquote {
+  margin: 0 0 0.4em;
+  padding: 2px 8px;
+  border-left: 2px solid var(--accent);
+  color: var(--ink-soft);
+  white-space: pre-line;
+}
+
+.note--empty {
+  color: var(--ink-faint);
+}
+
+.note .is-bold {
+  font-weight: 600;
+}
+
+.note .is-italic {
+  font-style: italic;
+}
+
+.note a {
+  color: var(--accent);
+}
+
+/* 目录面板 */
+.toc {
+  position: relative;
+  z-index: 34;
+  width: min(300px, 88vw);
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper-raised);
+  border-right: 1px solid var(--line);
+}
+
+.toc__body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px 6px;
+}
+
+.toc__empty {
+  color: var(--ink-faint);
+  font-size: 13px;
+  padding: 16px 10px;
+  line-height: 1.7;
+}
+
+.toc__item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  border-radius: var(--radius);
+  font-size: 13px;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.toc__item:hover {
+  background: rgba(0, 0, 0, 0.05);
+}
+
+.toc__item--on {
+  color: var(--ink);
+  background: rgba(47, 111, 115, 0.1);
+}
+
+.toc__label {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.toc__page {
+  font-size: 11px;
+  color: var(--ink-faint);
+}
+
+.toc__note {
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  cursor: pointer;
+  opacity: 0.65;
+}
+
+.toc__note:hover {
+  opacity: 1;
+}
+
+@media (max-width: 640px) {
+  .sidebar,
+  .toc {
+    width: 100%;
+  }
+
+  .sel-menu {
+    width: 216px;
+  }
+}
+
+/* 滚动模式的页面占位容器：固定尺寸，保证未挂载的页也占位 */
+.pdf-slot {
+  flex: none;
+  position: relative;
+}
+
+/* ---------- 阶段 2：手绘、贴图与跨文档链接 ---------- */
+
+/* 手绘层：盖住正文，压在批注高亮之下；不绘制时不拦指针 */
+.ink-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  touch-action: none;
+}
+
+.ink-layer--active {
+  pointer-events: auto;
+  cursor: crosshair;
+}
+
+/* 绘制模式的页边翻页热区（B-036）：只在手绘时出现，笔尖点一下就翻一屏 */
+.ink-nav {
+  position: absolute;
+  z-index: 8;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 26px;
+  height: 38%;
+  min-height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink-faint);
+  font-size: 18px;
+  opacity: 0.28;
+  transition: opacity 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.ink-nav:hover {
+  opacity: 0.9;
+  border-color: var(--line);
+  background: rgba(255, 255, 255, 0.35);
+}
+
+.ink-nav--prev {
+  left: 4px;
+}
+
+.ink-nav--next {
+  right: 4px;
+}
+
+/* 滚动模式上下翻：贴住上/下缘，横向拉长，免得挡住页边批注 */
+.ink-nav--vertical {
+  left: 50%;
+  right: auto;
+  top: auto;
+  transform: translateX(-50%);
+  width: 38%;
+  height: 26px;
+  min-height: 0;
+}
+
+.ink-nav--vertical.ink-nav--prev {
+  top: 4px;
+}
+
+.ink-nav--vertical.ink-nav--next {
+  bottom: 4px;
+}
+
+.ink-layer--eraser {
+  cursor: cell;
+}
+
+/* 绘制模式下文本选择、高亮点击、折角按钮、贴图全部让位 */
+.pdf-page--drawing .pdf-drag-layer,
+.pdf-page--drawing .highlight__rect,
+.pdf-page--drawing .highlight__mark,
+.pdf-page--drawing .image-overlay,
+.pdf-page--drawing .pdf-page__fold {
+  pointer-events: none;
+}
+
+.pdf-page--drawing {
+  cursor: crosshair;
+}
+
+/* 贴图压在高亮与拖拽层之上：否则被批注高亮盖住时拖不动；代价是图下文字不可选（图本已遮字） */
+.image-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.image-overlay {
+  position: absolute;
+  pointer-events: auto;
+}
+
+.image-overlay--movable {
+  cursor: move;
+}
+
+.image-overlay img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.image-overlay--missing {
+  border: 1px dashed var(--line);
+  background: rgba(120, 95, 60, 0.06);
+}
+
+.image-overlay__del {
+  position: absolute;
+  top: -9px;
+  right: -9px;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--paper-raised);
+  color: var(--ink-soft);
+  font-size: 12px;
+  line-height: 1;
+}
+
+/* 链接跳转后的闪烁定位（1.5s 两次脉冲后淡出） */
+.pdf-pulse {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  pointer-events: none;
+  border: 2px solid rgba(47, 111, 115, 0.9);
+  box-shadow: inset 0 0 0 6px rgba(47, 111, 115, 0.16);
+  animation: pdf-pulse 1.5s ease-out forwards;
+}
+
+@keyframes pdf-pulse {
+  0% { opacity: 0; }
+  12% { opacity: 1; }
+  30% { opacity: 0.2; }
+  50% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+.ink-panel {
+  position: relative;
+  z-index: 34;
+  width: min(232px, 84vw);
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper-raised);
+  border-left: 1px solid var(--line);
+}
+
+.ink-panel__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+  flex: none;
+}
+
+.ink-panel__title {
+  font-size: 14px;
+  letter-spacing: 0.06em;
+}
+
+.ink-panel__body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 4px 10px 12px;
+}
+
+.ink-panel__group {
+  padding: 12px 0 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.ink-panel__group:last-child {
+  border-bottom: none;
+}
+
+.ink-panel__label {
+  margin-bottom: 8px;
+  font-size: 12px;
+  letter-spacing: 0.28em;
+  color: var(--ink-faint);
+}
+
+.ink-panel__seg {
+  display: flex;
+  width: 100%;
+}
+
+.ink-panel__seg .seg__btn {
+  flex: 1;
+  padding: 5px 0;
+  font-size: 13px;
+}
+
+.ink-panel__colors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ink-panel__color {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid rgba(60, 45, 25, 0.18);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: box-shadow 0.12s, transform 0.12s;
+}
+
+.ink-panel__color:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.ink-panel__color--on {
+  box-shadow: 0 0 0 2px var(--paper-raised), 0 0 0 3px currentColor;
+}
+
+.ink-panel__color:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* 取色盘（D-054）：饱和/明度方块 + 色相条 + 十六进制 */
+.color-wheel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.color-wheel--off {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.color-wheel__sv {
+  position: relative;
+  height: 92px;
+  border: 1px solid rgba(60, 45, 25, 0.18);
+  border-radius: var(--radius);
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.color-wheel__thumb {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border-radius: 50%;
+  border: 2px solid var(--white);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.38);
+  pointer-events: none;
+}
+
+.color-wheel__hue {
+  position: relative;
+  height: 12px;
+  border: 1px solid rgba(60, 45, 25, 0.18);
+  border-radius: 999px;
+  cursor: pointer;
+  touch-action: none;
+  background: linear-gradient(
+    90deg,
+    var(--hue-ring)
+  );
+}
+
+.color-wheel__hue-thumb {
+  position: absolute;
+  top: -4px;
+  width: 6px;
+  height: 18px;
+  transform: translateX(-50%);
+  border-radius: 3px;
+  border: 1.5px solid var(--white);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.38);
+  pointer-events: none;
+}
+
+.color-wheel__row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.color-wheel__swatch {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  border-radius: 50%;
+  border: 1px solid rgba(60, 45, 25, 0.18);
+}
+
+.color-wheel__hex {
+  flex: 1;
+  min-width: 0;
+  padding: 3px 6px;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.color-wheel__sv:focus-visible,
+.color-wheel__hue:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.ink-panel__preview {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 5px;
+  margin-top: 8px;
+}
+
+.ink-panel__preview svg {
+  width: 100%;
+  height: 22px;
+  background: rgba(60, 45, 25, 0.04);
+  border-radius: var(--radius);
+}
+
+.ink-panel__hint {
+  margin: 6px 0 0;
+  color: var(--ink-faint);
+  font-size: 11.5px;
+  line-height: 1.6;
+}
+
+.ink-panel__preview .ink-panel__hint {
+  margin: 0;
+  text-align: right;
+}
+
+.ink-panel__wide {
+  width: 100%;
+}
+
+.ink-panel__foot {
+  flex: none;
+  padding: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.reader__notice {
+  position: relative;
+  z-index: 9;
+  margin: 6px 10px 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* 笔记里的跨文档链接（button 模拟，点了才跳） */
+.note-link {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid rgba(47, 111, 115, 0.55);
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+
+.note-link:hover {
+  background: rgba(47, 111, 115, 0.1);
+}
+
+.card__hint {
+  margin: 6px 0 0;
+  color: var(--doubt);
+  font-size: 12px;
+}
+
+.card__links {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+}
+
+.card__link {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+}
+
+.card__link-go {
+  flex: 1;
+  min-width: 0;
+  padding: 2px 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font-size: 12px;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.card__link--orphan .card__link-go {
+  color: var(--ink-faint);
+  text-decoration: line-through;
+  cursor: not-allowed;
+}
+
+.card__link-del {
+  padding: 0 2px;
+  border: 0;
+  background: transparent;
+  color: var(--ink-faint);
+  font-size: 12px;
+}
+
+/* 设链接面板 */
+.link-panel {
+  margin-top: 8px;
+  padding: 8px;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+  background: var(--paper-raised);
+}
+
+.link-panel__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.link-panel__title {
+  color: var(--ink-faint);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+}
+
+.link-panel__label {
+  margin: 0 0 8px;
+  color: var(--ink-soft);
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.link-panel__field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+  font-size: 12px;
+}
+
+.link-panel__field > span {
+  flex: none;
+  width: 64px;
+  color: var(--ink-faint);
+}
+
+.link-panel__field .input {
+  flex: 1;
+  min-width: 0;
+}
+
+.link-panel__hint {
+  flex: none;
+  color: var(--ink-faint);
+  font-style: normal;
+}
+
+/* 段落式说明（目标种类、词条摘要）：行内 hint 用作 <em>，不能直接当块用 */
+.link-panel__note {
+  margin: 0 0 6px;
+  color: var(--ink-faint);
+  font-size: 11.5px;
+  line-height: 1.65;
+}
+
+.link-panel__seg {
+  display: flex;
+  margin-bottom: 8px;
+}
+
+.link-panel__seg .seg__btn {
+  flex: 1;
+  padding: 5px 0;
+  font-size: 12px;
+}
+
+.link-panel__empty {
+  margin: 0 0 8px;
+  color: var(--ink-faint);
+  font-size: 12px;
+}
+
+.link-panel__error {
+  margin: 0 0 6px;
+  color: var(--doubt);
+  font-size: 12px;
+}
+
+.link-panel__actions {
+  display: flex;
+  gap: 6px;
+}
+
+.link-panel__actions .btn {
+  padding: 4px 10px;
+  font-size: 12px;
+}
+
+/* 「书笺」并入批注后：侧栏底部的全书批注入口 */
+.sidebar__foot {
+  display: flex;
+  justify-content: flex-end;
+  padding: 8px 10px;
+  border-top: 1px solid var(--line);
+}
+
+/* ===== 阶段 3：DOCX 阅读 ===== */
+
+.docx-view {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  background: var(--paper-deep);
+}
+
+.docx-view .notice {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+}
+
+.docx-view__host {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: block;
+}
+
+/* foliate-view 是 Web Component，内部 shadow DOM 自己铺满；这里只保证宿主有尺寸 */
+.docx-view__host > foliate-view {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.docx-view--paged .docx-view__host {
+  max-width: 100%;
+}
+
+.reader__pager--docx {
+  min-width: 56px;
+  justify-content: center;
+}
+
+/* ===== 书籍信息 / 目录编辑弹层 ===== */
+
+.meta-dialog {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(20, 18, 15, 0.28);
+  padding: 16px;
+}
+
+.meta-dialog__box {
+  width: min(520px, 96vw);
+  max-height: 86vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper-raised);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.18);
+}
+
+.meta-dialog__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.meta-dialog__title {
+  font-weight: 600;
+}
+
+.meta-dialog__body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  overflow: auto;
+}
+
+.meta-dialog__field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.meta-dialog__field > span {
+  width: 56px;
+  flex: none;
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.meta-dialog__field .input {
+  flex: 1;
+  min-width: 0;
+}
+
+.meta-dialog__foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--line);
+}
+
+.meta-dialog__hint {
+  margin-right: auto;
+  color: var(--ink-faint);
+  font-size: 12px;
+}
+
+.toc-editor__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px 6px;
+}
+
+/* 按钮文字不许折行：窄对话框里「添加当前页」曾被拆成两行 */
+.toc-editor__tools .btn {
+  flex: none;
+  white-space: nowrap;
+}
+
+.toc-editor__tools .input {
+  flex: 1;
+  min-width: 0;
+}
+
+.toc-editor__notice {
+  margin: 0 14px 6px;
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+
+.toc-editor__list {
+  flex: 1;
+  min-height: 120px;
+  overflow: auto;
+  padding: 4px 14px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.toc-editor__row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: var(--radius);
+}
+
+/* 拖拽手柄：只在悬停/拖动时显形，平时不抢注意力（B-039） */
+.toc-editor__grip {
+  flex: none;
+  width: 14px;
+  color: var(--ink-faint);
+  font-size: 11px;
+  letter-spacing: -1px;
+  cursor: grab;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+  user-select: none;
+}
+
+.toc-editor__row:hover .toc-editor__grip {
+  opacity: 0.7;
+}
+
+.toc-editor__row--drag {
+  opacity: 0.45;
+}
+
+.toc-editor__row--over {
+  box-shadow: inset 0 2px 0 var(--accent);
+}
+
+.toc-editor__preset {
+  flex: none;
+  max-width: 190px;
+}
+
+.toc-editor__level {
+  width: 72px;
+  flex: none;
+}
+
+.toc-editor__title {
+  flex: 1;
+  min-width: 0;
+}
+
+.toc-editor__count {
+  margin-right: auto;
+  color: var(--ink-faint);
+  font-size: 12px;
+}
+
+/* ===== 自输词典 ===== */
+
+.dict {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.dict__bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.dict__title {
+  margin-left: 12px;
+  letter-spacing: 0.24em;
+  font-size: 16px;
+  white-space: nowrap;
+}
+
+.dict__search {
+  flex: 1;
+  min-width: 0;
+  max-width: 420px;
+  margin-left: auto;
+}
+
+/* 类别页签与主题切换同一行：左对齐分类，右端一个低调的主题按钮（B-028） */
+.dict__segs {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px max(16px, calc((100% - 880px) / 2)) 0;
+}
+
+.dict__seg {
+  align-self: flex-start;
+}
+
+/* 更多：窄屏只剩图标位，靠 ⋯ 收进导入导出（B-027） */
+.dict__more {
+  flex: none;
+  padding: 4px 10px;
+  font-size: 16px;
+  line-height: 1;
+}
+
+.dict__theme {
+  flex: none;
+  margin-left: auto;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: var(--ink-soft);
+}
+
+/* 导入导出结果的临时提示条 */
+.dict__notice-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 8px max(16px, calc((100% - 880px) / 2)) 0;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper-raised);
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.dict__notice-bar > span {
+  flex: 1;
+  min-width: 0;
+}
+
+.dict__seg-btn {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.dict__count {
+  font-size: 11px;
+  color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.dict__seg-btn.seg__btn--on .dict__count {
+  color: var(--paper);
+  opacity: 0.65;
+}
+
+.dict__body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 10px max(16px, calc((100% - 880px) / 2)) 48px;
+}
+
+.dict__notice {
+  padding: 24px 0;
+}
+
+.dict__empty {
+  padding: 56px 16px;
+}
+
+.dict__group {
+  padding-top: 2px;
+}
+
+.dict__group-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin: 0;
+  padding: 6px 2px;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.32em;
+  color: var(--ink-faint);
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+}
+
+.dict__entry {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 2px 13px;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+  outline: none;
+  transition: background 0.12s;
+}
+
+.dict__entry:hover,
+.dict__entry:focus-visible {
+  background: var(--paper-raised);
+}
+
+/* 从批注链接跳进来时的定位闪烁（D-051） */
+.dict__entry--flash {
+  animation: dict-flash 1.6s ease-out;
+}
+
+@keyframes dict-flash {
+  0%,
+  55% {
+    background: color-mix(in srgb, var(--accent) 16%, transparent);
+  }
+  100% {
+    background: transparent;
+  }
+}
+
+.dict__entry-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+}
+
+.dict__term {
+  font-size: 19px;
+  letter-spacing: 0.06em;
+  word-break: break-word;
+}
+
+.dict__pinyin {
+  color: var(--ink-faint);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+}
+
+.dict__tag {
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 2px;
+  padding: 0 5px;
+  font-size: 11px;
+  line-height: 1.6;
+  opacity: 0.85;
+}
+
+.dict__note {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.75;
+  white-space: pre-wrap;
+}
+
+.dict__example {
+  margin: 0;
+  color: var(--ink-faint);
+  font-size: 13px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+
+/* 词条编辑面板 */
+.dict-editor__field--stack {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+}
+
+.dict-editor__field--stack > span {
+  width: auto;
+}
+
+.dict-editor__body textarea.input {
+  resize: vertical;
+  line-height: 1.7;
+  font-family: var(--font-serif);
+}
+
+.dict-editor__error {
+  padding: 8px 10px;
+  text-align: left;
+}
+
+/* 删除前的链接影响提示（B-043） */
+.dict-editor__warn {
+  padding: 8px 10px;
+  text-align: left;
+  line-height: 1.7;
+  color: var(--doubt);
+  border: 1px solid rgba(178, 58, 46, 0.3);
+  background: rgba(178, 58, 46, 0.06);
+  border-radius: var(--radius);
+  font-size: 13px;
+}
+
+.dict-editor__del {
+  margin-right: auto;
+  color: var(--doubt);
+  border-color: rgba(178, 58, 46, 0.35);
+}
+
+.dict-editor__del:hover {
+  background: rgba(178, 58, 46, 0.08);
+}
+
+.dict-editor__del--on {
+  background: var(--doubt);
+  border-color: var(--doubt);
+  color: var(--paper-raised);
+}
+
+.tab--dict .tab__dot {
+  background: var(--accent);
+  opacity: 0.55;
+  border-radius: 0;
+}
+
+/* 悬停光标：橡皮按实际擦除半径画圈；笔按笔宽画圈（数位板看不见笔尖，D-047） */
+.ink-cursor {
+  stroke-width: 0.9;
+  stroke-dasharray: 3 3;
+  pointer-events: none;
+}
+
+.ink-cursor--eraser {
+  fill: rgba(90, 78, 62, 0.07);
+  stroke: rgba(90, 78, 62, 0.68);
+}
+
+.ink-cursor--pen {
+  fill: none;
+  stroke: rgba(60, 48, 32, 0.5);
+  stroke-width: 0.7;
+  stroke-dasharray: 2 3;
+}
+
+.ink-cursor__dot {
+  fill: rgba(60, 48, 32, 0.55);
+  pointer-events: none;
+}
+
+/* 窄屏（Android 竖屏）：顶栏按钮多，压缩间距（不再横滚，见 D-093） */
+@media (max-width: 760px) {
+  .reader__bar {
+    gap: 4px;
+    padding: 6px 8px;
+  }
+
+  .reader__bar .btn {
+    padding-left: 6px;
+    padding-right: 6px;
+    flex: none;
+  }
+
+  .reader__title {
+    min-width: 64px;
+  }
+
+  .ink-panel {
+    width: min(200px, 62vw);
+  }
+}
+
+/* ===== 书架分类筛选 ===== */
+
+.shelf-cats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 20px 0;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  padding: 3px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-soft);
+  font-family: inherit;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: background 0.12s, color 0.12s, border-color 0.12s;
+}
+
+.chip:hover {
+  border-color: var(--ink-faint);
+  color: var(--ink);
+}
+
+.chip--on {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+
+.chip__n {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.6;
+}
+
+/* 封面右下角的分类角标：不抢标题，只在有分类时出现 */
+.book__cat {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  max-width: calc(100% - 12px);
+  padding: 1px 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: rgba(42, 38, 34, 0.78);
+  color: var(--paper);
+  border-radius: 2px;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+
+.book__cover {
+  position: relative;
+}
+
+/* ===== 书籍信息补充 ===== */
+
+.meta-dialog__note {
+  margin: 2px 0 0;
+  color: var(--ink-faint);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+/* ===== 导入格式指引（P5）：不支持的格式要能照着做 ===== */
+
+.convert-steps {
+  margin: 8px 0 0;
+  padding-left: 1.4em;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.convert-steps li + li {
+  margin-top: 4px;
+}
+
+/* 命令块：等宽、可横向滚动，长命令不撑破弹层 */
+.convert-cmd {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--p-radius-sm);
+  background: var(--surface-page-deep);
+}
+
+.convert-cmd__code {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+  white-space: pre;
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.6;
+  /* 命令行不该被断词换行，横向滚动才是对的 */
+  word-break: normal;
+}
+
+/* 按钮不许被命令挤成两行（「复制命/令」比命令被截断更难看） */
+.convert-cmd .btn {
+  flex: none;
+  white-space: nowrap;
+}
+
+@media (max-width: 520px) {
+  .convert-cmd {
+    flex-wrap: wrap;
+  }
+
+  .convert-cmd__code {
+    flex-basis: 100%;
+  }
+}
+
+/* PDF 目录编辑器：页码列窄，标题列吃掉剩余宽度 */
+.toc-editor__page {
+  width: 64px;
+  flex: none;
+  text-align: center;
+}
+
+.toc-editor__hint {
+  flex: 1 1 100%;
+  color: var(--ink-faint);
+  font-size: 11.5px;
+  line-height: 1.6;
+}
+
+/* 窄屏：目录编辑器一行放不下 6 个控件，允许横向滚动而不是挤压输入框 */
+@media (max-width: 760px) {
+  .toc-editor__row {
+    flex-wrap: wrap;
+  }
+
+  .toc-editor__title {
+    flex-basis: calc(100% - 150px);
+  }
+
+  .toc-editor__hint {
+    display: none;
+  }
+}
+
+/* ---------- 竹牍书简（D-057）：骨架用竹片与编绳，正文处保持安静 ---------- */
+
+/* 按钮：削竹为签，直角微削，压印而非投影 */
+.btn {
+  border-radius: 2px;
+  border-color: var(--bamboo-line);
+  background: linear-gradient(180deg, var(--paper-sheet-hi), var(--paper-sheet-lo));
+  box-shadow: 0 1px 0 rgba(120, 98, 60, 0.1);
+  letter-spacing: 0.04em;
+}
+
+.btn:hover {
+  border-color: var(--bamboo-edge);
+  background: var(--paper-cream);
+}
+
+.btn--ghost {
+  background: transparent;
+  box-shadow: none;
+  border-color: transparent;
+}
+
+.btn--ghost:hover {
+  background: rgba(154, 70, 50, 0.07);
+}
+
+.btn--on {
+  background: linear-gradient(180deg, var(--bamboo-btn-hi), var(--bamboo-btn-lo));
+  border-color: var(--bamboo-line);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+.btn--primary {
+  background: linear-gradient(180deg, var(--accent-deep-hi), var(--accent-deep-lo));
+  border-color: var(--accent-deep-edge);
+  color: var(--accent-on);
+}
+
+.btn--primary:hover {
+  background: linear-gradient(180deg, var(--accent-bright-hi), var(--accent-bright-lo));
+}
+
+.input {
+  border-radius: 2px;
+  border-color: var(--bamboo-line);
+  background: var(--paper-card);
+}
+
+.seg {
+  border-radius: 2px;
+  border-color: var(--bamboo-line);
+}
+
+.seg__btn--on {
+  background: linear-gradient(180deg, var(--bamboo-btn-hi), var(--bamboo-btn-lo-2));
+  color: var(--ink);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+/* 顶栏按钮收紧一档：按钮多，字大就挤 */
+.reader__bar .btn {
+  font-size: 13.5px;
+  padding: 5px 9px;
+}
+
+/* 顶栏：一条竹片，底下压一道编绳 */
+.reader__bar,
+.home__bar {
+  position: relative;
+  background-color: var(--bar-bg);
+  background-image: var(--weave), linear-gradient(180deg, var(--paper-hi), var(--paper-lo));
+  border-bottom: 1px solid var(--bar-border);
+}
+
+.reader__bar::after,
+.home__bar::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: repeating-linear-gradient(90deg, var(--cord) 0 2px, transparent 2px 30px);
+  opacity: 0.22;
+  pointer-events: none;
+}
+
+.reader__bar {
+  gap: 8px;
+  padding: 8px 14px;
+  /* 不再允许横向滚动（D-093）：B-048 已经把次要按钮收进「更多」，溢出本不该发生；
+     而 overflow-x:auto 会让手指上下滑动时把顶栏一起横拖，看起来就是「上栏闪动」。
+     窄屏若真的放不下，由下面 ≤480px 那一档压缩，宁可字小也不横滚。 */
+  overflow: visible;
+}
+
+.reader__bar::-webkit-scrollbar {
+  display: none;
+}
+
+.reader__title {
+  font-size: 15px;
+  letter-spacing: 0.14em;
+  font-weight: 500;
+  max-width: 42ch;
+}
+
+.reader__sep {
+  flex: none;
+  width: 1px;
+  height: 18px;
+  margin: 0 4px;
+  background: linear-gradient(180deg, transparent, var(--bamboo-line), transparent);
+}
+
+.reader__pager .input--page {
+  background: var(--paper-card);
+}
+
+/* 标签栏：一束竹签，当前的签子被抽出压在最上 */
+.tabbar {
+  background-color: var(--paper-deep);
+  background-image: var(--weave);
+  border-top: 1px solid var(--bamboo-line);
+  padding: 6px 10px;
+  gap: 6px;
+}
+
+.tab {
+  border-radius: 2px;
+  color: var(--ink-soft);
+  border-color: transparent;
+  position: relative;
+}
+
+.tab:hover {
+  background: rgba(255, 252, 240, 0.5);
+  border-color: var(--bamboo-line);
+}
+
+.tab--active {
+  background: linear-gradient(180deg, var(--paper-card), var(--paper-card-lo));
+  color: var(--ink);
+  border-color: var(--bamboo-line);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.7) inset, 0 -2px 0 var(--cord) inset;
+}
+
+.tab--active .tab__dot {
+  background: var(--cord);
+}
+
+/* 阅读区：竹纸底纹只铺在页面之外 */
+.reader {
+  background-color: var(--paper);
+  background-image: radial-gradient(ellipse at 50% 0%, rgba(255, 251, 236, 0.45), transparent 58%);
+}
+
+.pdf-view {
+  position: relative;
+}
+
+/* 对开：两页并排，中缝压暗，像摊开的书 */
+.pdf-sheet {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+.pdf-sheet--rtl {
+  flex-direction: row-reverse;
+}
+
+.pdf-slot > .pdf-sheet {
+  width: 100%;
+  height: 100%;
+}
+
+.pdf-sheet .pdf-page {
+  flex: none;
+  box-shadow: 0 1px 3px rgba(56, 43, 22, 0.2), 0 10px 24px -14px rgba(56, 43, 22, 0.45);
+}
+
+.pdf-sheet > .pdf-page + .pdf-page {
+  box-shadow:
+    -16px 0 20px -16px rgba(45, 34, 18, 0.55),
+    0 1px 3px rgba(56, 43, 22, 0.2),
+    0 10px 24px -14px rgba(56, 43, 22, 0.45);
+}
+
+/* 翻页箭头：竹签形，靠边竖排，不抢视线 */
+.pdf-nav {
+  border: 1px solid var(--bamboo-line);
+  border-radius: 2px;
+  background: linear-gradient(180deg, var(--paper-sheet-hi), var(--paper-lo));
+  color: var(--ink-soft);
+  box-shadow: 0 1px 0 rgba(120, 98, 60, 0.12);
+}
+
+.pdf-nav:hover:not(:disabled) {
+  background: var(--paper-cream);
+  color: var(--ink);
+}
+
+/* 设置面板：一卷展开的竹简 */
+.settings {
+  border: 1px solid var(--bamboo-line);
+  border-radius: 3px;
+  background-color: var(--paper-raised);
+  background-image: var(--weave);
+  box-shadow: 0 14px 34px -12px rgba(52, 40, 20, 0.38), 0 0 0 1px rgba(255, 255, 255, 0.4) inset;
+  width: min(380px, calc(100vw - 24px));
+  padding: 0 16px 12px;
+}
+
+.settings__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 0 8px;
+  margin-bottom: 2px;
+  border-bottom: 1px solid var(--bamboo-line);
+}
+
+.settings__title {
+  font-size: 14px;
+  letter-spacing: 0.24em;
+}
+
+.settings__scope {
+  font-size: 11px;
+  color: var(--ink-faint);
+  letter-spacing: 0.08em;
+}
+
+.settings__row + .settings__row {
+  border-top: 1px dashed var(--line);
+}
+
+.settings__label {
+  font-size: 13.5px;
+  letter-spacing: 0.05em;
+}
+
+.settings__hint {
+  margin-top: 1px;
+  letter-spacing: 0.02em;
+}
+
+.settings__foot {
+  border-top: 1px solid var(--line);
+  padding-top: 9px;
+  margin-top: 4px;
+  text-align: left;
+  letter-spacing: 0.03em;
+}
+
+.stepper__value--btn {
+  border: 0;
+  background: transparent;
+  padding: 2px 4px;
+  cursor: pointer;
+  border-bottom: 1px dashed var(--bamboo-line);
+}
+
+.stepper__value--btn:hover {
+  color: var(--accent);
+}
+
+/* 开关：绳结在竹槽里滑 */
+.switch {
+  position: relative;
+  display: inline-flex;
+  width: 40px;
+  height: 21px;
+  flex: none;
+}
+
+.switch input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.switch__track {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 11px;
+  border: 1px solid var(--bamboo-line);
+  background: var(--paper-deep);
+  transition: background 0.18s ease-out, border-color 0.18s ease-out;
+}
+
+.switch__track::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: var(--paper-raised);
+  box-shadow: 0 1px 2px rgba(60, 45, 20, 0.35);
+  transition: transform 0.18s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.switch input:checked + .switch__track {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.switch input:checked + .switch__track::after {
+  transform: translateX(19px);
+  background: var(--paper-raised);
+}
+
+.switch input:focus-visible + .switch__track {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* 书架：书脊立起来 */
+.book--grid {
+  padding: 10px 10px 8px;
+  border: 1px solid transparent;
+}
+
+.book--grid:hover {
+  border-color: var(--bamboo-line);
+  background: rgba(255, 252, 240, 0.5);
+}
+
+.book__cover {
+  border-radius: 2px;
+  box-shadow: 0 1px 2px rgba(56, 43, 22, 0.28), 0 8px 18px -12px rgba(56, 43, 22, 0.5);
+  border: 1px solid rgba(120, 98, 60, 0.18);
+}
+
+/* ---------- 侧栏与卡片（竹牍收尾） ---------- */
+
+.sidebar,
+.toc {
+  background-color: var(--paper-raised);
+  background-image: var(--weave);
+  border-left: 1px solid var(--bamboo-line);
+}
+
+.sidebar__bar,
+.toc__bar {
+  background: linear-gradient(180deg, var(--paper-cream-lo), var(--paper-lo));
+  border-bottom: 1px solid var(--bamboo-line);
+}
+
+.sidebar__title,
+.toc__title {
+  font-size: 13px;
+  letter-spacing: 0.16em;
+}
+
+.sidebar__tabs {
+  border-bottom: 1px solid var(--bamboo-line);
+}
+
+.sidebar__scope {
+  font-size: 11.5px;
+  letter-spacing: 0.12em;
+}
+
+.card__head {
+  font-size: 12.5px;
+}
+
+.card__scope {
+  padding: 0 6px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 11px;
+  color: var(--ink-soft);
+  letter-spacing: 0.04em;
+}
+
+.card__jump,
+.card__del {
+  padding: 0 5px;
+  border-radius: 2px;
+  font-size: 11.5px;
+  color: var(--ink-soft);
+}
+
+.card__jump:hover,
+.card__del:hover {
+  background: rgba(154, 70, 50, 0.1);
+  color: var(--ink);
+}
+
+.card__cat {
+  font-size: 12.5px;
+}
+
+.card__quote {
+  margin: 6px 0;
+  padding-left: 8px;
+  border-left: 2px solid var(--bamboo-line);
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--ink-faint);
+}
+
+.card .note {
+  font-size: 13px;
+  line-height: 1.72;
+}
+
+.sidebar__foot {
+  border-top: 1px solid var(--bamboo-line);
+  background: linear-gradient(180deg, rgba(255, 252, 240, 0.4), transparent);
+}
+
+.sidebar__foot .btn {
+  font-size: 12.5px;
+}
+
+/* 目录项：竹签一样的一条，当前项用朱线 */
+.toc__item {
+  border-radius: 2px;
+}
+
+.toc__item--current {
+  background: linear-gradient(90deg, rgba(154, 70, 50, 0.1), transparent);
+  box-shadow: inset 2px 0 0 var(--cord);
+}
+
+/* 窄屏专用短标签：宽屏只显示完整名字 */
+.btn__narrow {
+  display: none;
+}
+
+/* 窄屏：书名让位给工具，页码不许折行 */
+@media (max-width: 720px) {
+  .reader__title {
+    display: none;
+  }
+
+  .reader__bar {
+    gap: 4px;
+    padding: 6px 8px;
+  }
+
+  .reader__bar .btn {
+    font-size: 13px;
+    padding: 4px 7px;
+  }
+
+  .btn__wide {
+    display: none;
+  }
+
+  .btn__narrow {
+    display: inline;
+  }
+
+  .reader__sep,
+  /* 窄屏顶栏放不下词典入口：书架顶栏仍可进，这里让位给阅读工具 */
+  .reader__dict {
+    display: none;
+  }
+
+  .reader__pager {
+    gap: 2px;
+    margin-left: auto;
+  }
+
+  .reader__total {
+    white-space: nowrap;
+    font-size: 12px;
+  }
+
+  .input--page {
+    width: 46px;
+  }
+
+  .tabbar {
+    padding: 4px 6px;
+  }
+}
+
+/* ================= 阶段 6：竹牍手感强化（D-061） =================
+   设计取向：汉简/竹牍的手作物性，克制处极克制，特征处极明确。
+   三个视觉锚点：左右两道竹帘（框住阅读区）、左上朱印（藏书印）、纸上纤维（全局纸感）。
+   色彩只在纸的暖冷之间做变化，不用饱和色抢正文。 */
+
+/* 字体分工与纸纤维纹理已抽到 src/styles/tokens.primitive.css（--font-aux / --grain / --weave） */
+
+/* ---------- 字体分工：正文宋体，说明仿宋 ---------- */
+.settings__scope,
+.sidebar__scope,
+.sidebar__empty,
+.toc__empty,
+.reader__total,
+.reader__pager--docx,
+.notice,
+.meta-dialog__hint,
+.meta-dialog__note,
+.note--empty,
+.dict__empty,
+.sel-menu__hint,
+.link-panel__note,
+.link-panel__seg,
+.card__meta,
+.card__time,
+.field__hint,
+.hint,
+.help {
+  font-family: var(--font-aux);
+  letter-spacing: 0.02em;
+}
+
+/* 数字一律用等宽数字，页码跳动时不会左右晃 */
+.reader__total,
+.input--page,
+.card__time,
+.sidebar__count {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 阅读区：两侧竹帘 + 顶部案面光 ---------- */
+.reader {
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(120% 62% at 50% -12%, rgba(255, 251, 236, 0.88), transparent 62%),
+    radial-gradient(70% 46% at 100% 104%, rgba(120, 95, 60, 0.14), transparent 70%),
+    radial-gradient(60% 40% at 0% 100%, rgba(110, 127, 95, 0.1), transparent 72%),
+    /* 竹节：每 128px 一道横节 */
+    repeating-linear-gradient(0deg, rgba(96, 74, 42, 0.3) 0 2px, transparent 2px 132px),
+    repeating-linear-gradient(90deg, rgba(112, 82, 38, 0.4) 0 1.5px, transparent 1.5px 3px, rgba(255, 251, 224, 0.52) 3px 5px, transparent 5px 13px),
+    repeating-linear-gradient(90deg, transparent 0 10px, rgba(184, 152, 92, 0.16) 10px 13px),
+    linear-gradient(90deg, rgba(120, 92, 44, 0.2), rgba(190, 158, 98, 0.1) 60%, transparent 88%),
+    repeating-linear-gradient(0deg, rgba(96, 74, 42, 0.3) 0 2px, transparent 2px 132px),
+    repeating-linear-gradient(270deg, rgba(112, 82, 38, 0.4) 0 1.5px, transparent 1.5px 3px, rgba(255, 251, 224, 0.52) 3px 5px, transparent 5px 13px),
+    repeating-linear-gradient(270deg, transparent 0 10px, rgba(184, 152, 92, 0.16) 10px 13px),
+    linear-gradient(270deg, rgba(120, 92, 44, 0.2), rgba(190, 158, 98, 0.1) 60%, transparent 88%);
+  background-size:
+    100% 100%,
+    100% 100%,
+    100% 100%,
+    52px 100%,
+    52px 100%,
+    52px 100%,
+    52px 100%,
+    52px 100%,
+    52px 100%;
+  background-position:
+    center top,
+    center bottom,
+    left bottom,
+    left top,
+    left top,
+    left top,
+    right top,
+    right top,
+    right top;
+  background-repeat: no-repeat;
+}
+
+/* 纸纤维：压在所有内容之上，只做质感、不吃事件 */
+.reader::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 13;
+  pointer-events: none;
+  background-image: var(--grain);
+  background-size: 180px 180px;
+  opacity: 0.28;
+  mix-blend-mode: multiply;
+}
+
+.reader--night::after {
+  opacity: 0.14;
+  mix-blend-mode: screen;
+}
+
+.reader--night {
+  background-image:
+    radial-gradient(120% 62% at 50% -12%, rgba(70, 64, 52, 0.5), transparent 62%),
+    radial-gradient(70% 46% at 100% 104%, rgba(0, 0, 0, 0.35), transparent 70%),
+    radial-gradient(60% 40% at 0% 100%, rgba(60, 90, 74, 0.18), transparent 72%),
+    repeating-linear-gradient(0deg, rgba(255, 246, 224, 0.1) 0 2px, transparent 2px 132px),
+    repeating-linear-gradient(90deg, rgba(255, 246, 224, 0.07) 0 1.5px, transparent 1.5px 3px, rgba(255, 246, 224, 0.03) 3px 5px, transparent 5px 13px),
+    repeating-linear-gradient(90deg, transparent 0 11px, rgba(0, 0, 0, 0.12) 11px 13px),
+    linear-gradient(90deg, rgba(255, 246, 224, 0.05), transparent 72%),
+    repeating-linear-gradient(0deg, rgba(255, 246, 224, 0.1) 0 2px, transparent 2px 132px),
+    repeating-linear-gradient(270deg, rgba(255, 246, 224, 0.07) 0 1.5px, transparent 1.5px 3px, rgba(255, 246, 224, 0.03) 3px 5px, transparent 5px 13px),
+    repeating-linear-gradient(270deg, transparent 0 11px, rgba(0, 0, 0, 0.12) 11px 13px),
+    linear-gradient(270deg, rgba(255, 246, 224, 0.05), transparent 72%);
+  background-size:
+    100% 100%,
+    100% 100%,
+    100% 100%,
+    52px 100%,
+    52px 100%,
+    52px 100%,
+    52px 100%,
+    52px 100%,
+    52px 100%;
+  background-position:
+    center top,
+    center bottom,
+    left bottom,
+    left top,
+    left top,
+    left top,
+    right top,
+    right top,
+    right top;
+  background-repeat: no-repeat;
+}
+
+/* ---------- 视觉锚点：左上藏书朱印 ---------- */
+.reader__main::before {
+  content: '笺';
+  position: absolute;
+  left: 8px;
+  top: 28px;
+  z-index: 12;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-serif);
+  font-size: 17px;
+  line-height: 1;
+  color: var(--ink-inverse);
+  text-shadow: 0 0 0.5px rgba(255, 240, 220, 0.8);
+  background-color: var(--cord-deep);
+  background-image: var(--grain);
+  background-size: 180px 180px;
+  background-blend-mode: multiply;
+  border-radius: 1px;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 238, 214, 0.4),
+    0 1px 4px rgba(70, 34, 20, 0.32);
+  transform: rotate(-1.6deg);
+  opacity: 0.94;
+  pointer-events: none;
+}
+
+/* ---------- 纸面：一页纸的厚度与压痕 ---------- */
+.pdf-page {
+  background: var(--white);
+  box-shadow:
+    0 0 0 1px rgba(120, 98, 56, 0.16),
+    0 2px 0 rgba(255, 255, 255, 0.55) inset,
+    0 16px 34px -20px rgba(58, 43, 22, 0.55);
+}
+
+.pdf-page::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: rgba(244, 236, 217, 0.46);
+  mix-blend-mode: multiply;
+}
+
+.pdf-page--night::before {
+  display: none;
+}
+
+.pdf-page::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(120, 98, 56, 0.055), transparent 2.6%, transparent 97.4%, rgba(120, 98, 56, 0.055)),
+    linear-gradient(90deg, rgba(120, 98, 56, 0.04), transparent 2%, transparent 98%, rgba(120, 98, 56, 0.04));
+}
+
+.pdf-sheet > .pdf-page + .pdf-page {
+  box-shadow:
+    -18px 0 24px -18px rgba(45, 34, 18, 0.5),
+    0 0 0 1px rgba(120, 98, 56, 0.16),
+    0 16px 34px -20px rgba(58, 43, 22, 0.55);
+}
+
+/* 乱码字形遮盖片：与纸同色，边缘略放大避免抗锯齿残边 */
+/* ---------- 顶栏：一道横竹，节在等距处 ---------- */
+.reader__bar::after,
+.home__bar::after {
+  height: 3px;
+  background:
+    repeating-linear-gradient(90deg, rgba(120, 96, 56, 0.55) 0 1px, transparent 1px 46px),
+    repeating-linear-gradient(90deg, var(--cord) 0 2px, transparent 2px 34px);
+  opacity: 0.3;
+}
+
+.reader__title {
+  font-family: var(--font-serif);
+  letter-spacing: 0.18em;
+}
+
+/* ---------- 按钮：一片竹签，有厚度、按下会陷 ---------- */
+.btn {
+  background-image: var(--weave);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    0 1px 0 rgba(120, 98, 56, 0.1);
+  transition:
+    background-color 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+    color 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btn--ghost {
+  background-image: none;
+  box-shadow: none;
+}
+
+/* 主按钮走「竹青浸墨」的深绿，不能让它 inherits 竹纤维（background-image 会顶掉渐变底色） */
+.btn--primary {
+  background-image: linear-gradient(180deg, var(--accent-deep-hi), var(--accent-deep-lo));
+  color: var(--accent-on-soft);
+}
+
+.btn--primary:hover {
+  background-image: linear-gradient(180deg, var(--accent-bright-hi), var(--accent-bright-lo));
+}
+
+.btn:active:not(:disabled) {
+  box-shadow: inset 0 1px 2px rgba(90, 70, 40, 0.22);
+}
+
+.btn--on {
+  background-color: rgba(154, 70, 50, 0.08);
+  box-shadow: inset 0 0 0 1px rgba(154, 70, 50, 0.22);
+  color: var(--ink);
+}
+
+/* ---------- 侧栏：竹节拉手 ---------- */
+.sidebar {
+  background-image: var(--weave), linear-gradient(180deg, var(--paper-raised), var(--paper));
+  box-shadow: -10px 0 24px -22px rgba(58, 43, 22, 0.5);
+}
+
+/* 侧栏内侧压一道暗：让纸面像被裁下来的一叠，而不是贴上去的矩形 */
+.sidebar::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 14px;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(96, 74, 42, 0.1), transparent);
+}
+
+.sidebar__grip {
+  position: absolute;
+  left: -6px;
+  top: 0;
+  bottom: 0;
+  z-index: 3;
+  width: 12px;
+  cursor: col-resize;
+  display: flex;
+  justify-content: center;
+  padding-top: 72px;
+  touch-action: none;
+}
+
+.sidebar__grip::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 6px;
+  width: 1px;
+  background: linear-gradient(180deg, transparent, var(--bamboo-line) 12%, var(--bamboo-line) 88%, transparent);
+  opacity: 0.5;
+  transition: background 0.16s ease-out, opacity 0.16s ease-out;
+}
+
+.sidebar__grip:hover::before,
+.sidebar__grip:active::before {
+  background: var(--cord);
+  opacity: 0.8;
+}
+
+.sidebar__grip-knot {
+  position: relative;
+  width: 9px;
+  height: 34px;
+  margin-left: 0;
+  border-radius: 4px;
+  background-image: var(--weave), linear-gradient(180deg, var(--paper-raised), var(--bamboo-deep));
+  border: 1px solid var(--bamboo-line);
+  opacity: 0.8;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.5) inset;
+  transition: opacity 0.16s ease-out, border-color 0.16s ease-out, background 0.16s ease-out;
+}
+
+/* 三道刻痕：一眼看出「这里能拖」 */
+.sidebar__grip-knot::before {
+  content: '';
+  position: absolute;
+  inset: 8px 2px;
+  background: repeating-linear-gradient(180deg, var(--bamboo-edge) 0 1px, transparent 1px 5px);
+  opacity: 0.55;
+}
+
+.sidebar__grip:hover .sidebar__grip-knot {
+  opacity: 1;
+  border-color: var(--cord);
+}
+
+/* 侧栏顶部与底部各压一道编绳 */
+.sidebar__bar {
+  border-bottom: 1px solid var(--bamboo-line);
+  background-image: var(--weave);
+}
+
+.sidebar__foot {
+  border-top: 1px solid var(--bamboo-line);
+  background-image: var(--weave);
+}
+
+/* ---------- 面板入场：短、快、无回弹 ---------- */
+.sidebar,
+.toc,
+.settings,
+.ink-panel {
+  animation: sheet-in 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar,
+  .toc,
+  .settings,
+  .ink-panel,
+  .btn {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* 窄屏：朱印与竹帘让位给正文 */
+@media (max-width: 720px) {
+  .reader__main::before {
+    display: none;
+  }
+
+  .reader,
+  .reader--night {
+    background-size:
+      100% 100%,
+      100% 100%,
+      100% 100%,
+      100% 100%,
+      100% 100%,
+      100% 100%,
+      100% 100%;
+  }
+
+  .sidebar__grip {
+    left: -8px;
+    width: 16px;
+  }
+}
+
+/* 空书架：一束还没穿绳的竹简，线稿而非插画，保持克制 */
+.empty__mark {
+  width: 92px;
+  color: var(--bamboo-edge);
+  opacity: 0.62;
+  margin-bottom: 2px;
+}
+
+.empty__mark svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.empty {
+  padding: 88px 16px 64px;
+  gap: 14px;
+}
+
+.empty__hint {
+  font-family: var(--font-aux);
+  letter-spacing: 0.02em;
+  max-width: 34em;
+}
+
+/* 书口进度：竹帘内缘一道朱线，随阅读进度往下走（兼作进度指示） */
+.reader__main::after {
+  content: '';
+  position: absolute;
+  left: 47px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  z-index: 12;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    var(--cord) 0 var(--read, 0%),
+    rgba(154, 70, 50, 0.14) var(--read, 0%) 100%
+  );
+  opacity: 0.5;
+}
+
+.reader--night .reader__main::after {
+  opacity: 0.42;
+}
+
+@media (max-width: 720px) {
+  .reader__main::after {
+    display: none;
+  }
+}
+
+/* 扫描件提示：一条压在页顶的说明，不用整屏遮罩，也不逐页重复 */
+.pdf-scanned {
+  position: absolute;
+  left: 50%;
+  top: 12px;
+  transform: translateX(-50%);
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: min(560px, calc(100vw - 120px));
+  padding: 7px 10px 7px 8px;
+  border: 1px solid var(--bamboo-line);
+  border-radius: 2px;
+  background-color: var(--paper-raised);
+  background-image: var(--weave);
+  box-shadow: 0 6px 18px -12px rgba(52, 40, 20, 0.5);
+  font-family: var(--font-aux);
+}
+
+.pdf-scanned__mark {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-serif);
+  font-size: 13px;
+  color: var(--ink-inverse);
+  background: var(--cord-deep);
+  border-radius: 1px;
+}
+
+.pdf-scanned__text {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+/* ================= 阶段 7：OCR 与引文改字（D-064 / D-065） ================= */
+
+/* 引文从「一段灰字」变成「可下笔的一行」：整块可点，右侧一枚小「改」 */
+.sel-menu__quote {
+  width: 100%;
+  margin: 0;
+  background: none;
+  border: 0;
+  text-align: left;
+  cursor: text;
+  border-radius: 2px;
+  transition: background 0.14s ease-out;
+}
+
+.sel-menu__quote:hover {
+  background: rgba(120, 98, 56, 0.06);
+}
+
+.sel-menu__quote:hover .sel-menu__pen {
+  color: var(--cord);
+  opacity: 1;
+}
+
+.sel-menu__pen {
+  flex: none;
+  font-family: var(--font-aux);
+  font-size: 10.5px;
+  line-height: 1;
+  padding: 2px 3px;
+  border: 1px solid currentColor;
+  border-radius: 1px;
+  opacity: 0.45;
+  color: var(--ink-faint);
+}
+
+/* 编辑态：引文变成一张小稿纸 */
+.sel-menu__edit {
+  padding: 0 2px 4px;
+}
+
+.sel-menu__area {
+  width: 100%;
+  box-sizing: border-box;
+  /* 固定三行、内部滚动：菜单是浮层，拖拽改变高度会让它跳出视口 */
+  resize: none;
+  height: 62px;
+  max-height: 30vh;
+  /* 右上角要让开关闭按钮 */
+  padding: 6px 22px 6px 8px;
+  font-family: var(--font-serif);
+  font-size: 13px;
+  line-height: 1.62;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--bamboo-line);
+  border-radius: 2px;
+  outline: none;
+}
+
+.sel-menu__area:focus {
+  border-color: var(--cord);
+  box-shadow: 0 0 0 2px rgba(154, 70, 50, 0.12);
+}
+
+.sel-menu__edit-foot {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.sel-menu__edit-hint {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-aux);
+  font-size: 10.5px;
+  color: var(--ink-faint);
+  letter-spacing: 0.02em;
+}
+
+.sel-menu__mini {
+  flex: none;
+  padding: 2px 8px;
+  font-family: var(--font-aux);
+  font-size: 11px;
+  color: var(--ink-soft);
+  background: transparent;
+  border: 1px solid var(--bamboo-line);
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+.sel-menu__mini:hover:not(:disabled) {
+  border-color: var(--cord);
+  color: var(--ink);
+}
+
+.sel-menu__mini:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.sel-menu__mini--on {
+  color: var(--paper-raised);
+  background: var(--bamboo-deep);
+  border-color: var(--bamboo-deep);
+}
+
+/* 两条一次性提示：识别来的字要核对、改过的引文不影响定位 */
+.sel-menu__ocr,
+.sel-menu__edited {
+  margin: -2px 2px 4px;
+  font-family: var(--font-aux);
+  font-size: 10.5px;
+  line-height: 1.4;
+  color: var(--ink-faint);
+  letter-spacing: 0.02em;
+}
+
+.sel-menu__ocr::before {
+  content: '※ ';
+  color: var(--cord);
+  opacity: 0.7;
+}
+
+.sel-menu__edited::before {
+  content: '✓ ';
+  color: var(--bamboo-green);
+}
+
+/* 扫描件提示条：多了一个进度条与几个动作，横向仍要收得住 */
+.pdf-scanned__mark--ok {
+  background: var(--bamboo-green);
+}
+
+.pdf-scanned__stage {
+  color: var(--ink-faint);
+  font-size: 11.5px;
+}
+
+.pdf-scanned__bar {
+  flex: none;
+  width: 66px;
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(120, 98, 56, 0.18);
+  overflow: hidden;
+}
+
+.pdf-scanned__bar > i {
+  display: block;
+  height: 100%;
+  background: var(--cord);
+  transition: width 0.2s linear;
+}
+
+/* 存疑字：朱色虚线框，只在「存疑」打开时出现，不干扰阅读 */
+.pdf-ocr-marks {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.pdf-ocr-marks > span {
+  position: absolute;
+  border: 1px dashed rgba(169, 67, 44, 0.55);
+  border-radius: 1px;
+  background: rgba(169, 67, 44, 0.06);
+}
+
+/* ================= 阶段 7：视觉锚点 —— 书耳（D-066） =================
+   古籍版心外有一道窄条叫「书耳」（也叫耳题），本来用来写篇名、卷次。
+   这里它承担同一件事：告诉你在哪一篇，顺便把页码写成「二十四」。
+   位置严格落在左侧竹帘（0–52px）内，不占正文一个像素。 */
+
+.reader__ear {
+  position: absolute;
+  left: 6px;
+  top: 78px;
+  bottom: 60px;
+  z-index: 12;
+  width: 34px;
+  padding: 10px 0 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  pointer-events: none;
+  font-family: var(--font-serif);
+  /* 竹帘有竖纹，字直接压上去会脏：垫一条极淡的宣纸，右缘一道裁边 */
+  background-image: linear-gradient(90deg, rgba(255, 253, 245, 0.5), rgba(255, 253, 245, 0.16));
+  border-right: 1px solid rgba(120, 98, 56, 0.14);
+  border-radius: 1px;
+}
+
+.reader--night .reader__ear {
+  background-image: linear-gradient(90deg, rgba(255, 246, 224, 0.06), rgba(255, 246, 224, 0.02));
+  border-right-color: rgba(255, 246, 224, 0.1);
+}
+
+.reader--night .reader__ear {
+  background-image: linear-gradient(180deg, rgba(255, 246, 224, 0.05), transparent);
+}
+
+/* 题名：竖排、字距略开，超出部分直接裁掉（书耳本来就只有一条） */
+.reader__ear-title {
+  flex: 0 1 auto;
+  min-height: 0;
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  font-size: 12px;
+  line-height: 1.05;
+  letter-spacing: 0.16em;
+  color: var(--ink-soft);
+  opacity: 0.82;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-height: 100%;
+}
+
+/* 页码：朱色，与书口朱线同源；上方一道短横，像刻在竹片上的界格 */
+.reader__ear-page {
+  flex: none;
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  padding-bottom: 8px;
+  font-family: var(--font-aux);
+  font-size: 11.5px;
+  line-height: 1;
+  letter-spacing: 0.14em;
+  color: var(--cord);
+  border-bottom: 1px solid rgba(154, 70, 50, 0.3);
+  opacity: 0.92;
+}
+
+/* 窄屏：书耳让位给正文（竹帘本身也收起了） */
+@media (max-width: 720px) {
+  .reader__ear {
+    display: none;
+  }
+}
+
+/* 提示条落在顶部留白里（56px），不再压住正文第一行 */
+.pdf-scanned {
+  top: 4px;
+  background-color: rgba(247, 240, 224, 0.94);
+  backdrop-filter: blur(2px);
+}
+
+/* 扫描件说明条：夹在顶栏与正文之间，占自己的高度，绝不压正文（D-066） */
+.ocr-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 12px 5px 10px;
+  border-bottom: 1px solid var(--bamboo-line);
+  background-color: var(--paper-raised);
+  background-image: var(--weave);
+  font-family: var(--font-aux);
+  /* 左缘一道朱线：这条是「提示」，不是正文，读的时候不必读它 */
+  box-shadow: inset 2px 0 0 rgba(154, 70, 50, 0.55);
+  animation: ocr-bar-in 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.ocr-bar .btn {
+  font-family: var(--font-aux);
+}
+
+.ocr-bar .btn--ghost {
+  color: var(--ink-soft);
+  border-color: transparent;
+}
+
+.ocr-bar .btn--ghost:hover {
+  border-color: var(--bamboo-line);
+  color: var(--ink);
+}
+
+@keyframes ocr-bar-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+
+.ocr-bar__mark {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-serif);
+  font-size: 12px;
+  line-height: 1;
+  color: var(--ink-inverse);
+  background: var(--cord-deep);
+  border-radius: 1px;
+}
+
+.ocr-bar__mark--ok {
+  background: var(--bamboo-green);
+}
+
+.ocr-bar__text {
+  flex: 1;
+  min-width: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+  letter-spacing: 0.02em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ocr-bar__stage {
+  color: var(--ink-faint);
+  font-size: 11.5px;
+}
+
+/* 版面方向指认（B-057）：小尺寸下拉，不跟正文抢注意力 */
+.ocr-bar__orient {
+  flex: none;
+  width: auto;
+  padding: 2px 6px;
+  font-size: 11.5px;
+  height: auto;
+}
+
+.ocr-bar__bar {
+  flex: none;
+  width: 72px;
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(120, 98, 56, 0.18);
+  overflow: hidden;
+}
+
+.ocr-bar__bar > i {
+  display: block;
+  height: 100%;
+  background: var(--cord);
+  transition: width 0.2s linear;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ocr-bar {
+    animation: none;
+  }
+}
+
+@media (max-width: 720px) {
+  /* 扫描件说明条在窄屏会「塌成一列竖排」（D-097）：它是一条 nowrap 的 flex 行，
+     文字是 flex:1 + min-width:0，右侧又有一排固定宽度的按钮（补字 / 整本识别 /
+     方向 / 存疑 / 重做 / 校对 / 清除 / 收起）。宽度不够时文字被压到只剩一两个字宽，
+     换行就一个字一行——实测能竖排三十多行，把整条顶到半屏高、把页面顶下去。
+     改法：允许折行 + 给文字一个基准宽度，宁可按钮换行，不让文字塌掉。 */
+  .ocr-bar {
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
+    padding: 6px 10px;
+  }
+
+  .ocr-bar__text {
+    flex: 1 1 10em;
+    min-width: 8em;
+    white-space: normal;
+    line-height: 1.45;
+  }
+
+  /* 文字折成多行时，「字 / 影」小方块会被居中到整块的竖直中线上，看着像浮在
+     第二行旁边。窄屏让它贴第一行（与首行文字同顶），读起来才是一条说明。 */
+  .ocr-bar__mark {
+    align-self: flex-start;
+    margin-top: 1px;
+  }
+
+  .ocr-bar .btn {
+    padding: 3px 7px;
+    font-size: 12px;
+  }
+
+  /* 进度条落成通栏的最后一行：它本来就只是个细条，不该跟文字抢同一行的宽度 */
+  .ocr-bar__bar {
+    order: 99;
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .ocr-bar {
+    gap: 4px 6px;
+    padding: 5px 8px;
+  }
+
+  .ocr-bar .btn {
+    padding: 3px 5px;
+    font-size: 11.5px;
+  }
+
+  .ocr-bar__text {
+    font-size: 11.5px;
+  }
+
+  .ocr-bar__orient {
+    font-size: 11px;
+    padding: 2px 4px;
+  }
+}
+
+/* 自定义快捷键录制（B-042） */
+.key-pick {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.key-pick__hint {
+  font-size: 11px;
+  color: var(--accent);
+  letter-spacing: 0.06em;
+}
+
+/* ===== 整页校对（B-055） ===== */
+
+.page-text {
+  width: min(780px, 92vw);
+}
+
+.page-text__body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+}
+
+.page-text__hint {
+  margin: 0;
+  color: var(--ink-faint);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.page-text__area {
+  flex: 1;
+  min-height: 320px;
+  resize: vertical;
+  line-height: 1.9;
+  font-family: var(--font-serif);
+  font-size: 14px;
+  letter-spacing: 0.03em;
+}
+
+.page-text__error {
+  padding: 8px 10px;
+  text-align: left;
+}
+
+/* ===== 分类操作、删书与失效锚点（B-003/B-005/B-007/B-038/B-048） ===== */
+
+.menu__item--danger {
+  color: var(--doubt, var(--doubt));
+}
+
+.menu__item:disabled {
+  color: var(--ink-faint);
+  cursor: not-allowed;
+}
+
+.menu__item:disabled:hover {
+  background: transparent;
+}
+
+.btn--danger {
+  color: var(--white);
+  background-color: var(--cord-dark);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(0, 0, 0, 0.08));
+  border-color: var(--cord-darker);
+}
+
+.btn--danger:hover {
+  background-color: var(--cord-hover);
+}
+
+.meta-dialog__box--narrow {
+  width: min(420px, 94vw);
+}
+
+.meta-dialog__warn {
+  margin: 0;
+  padding: 10px 12px;
+  border-left: 2px solid var(--cord);
+  background: rgba(154, 70, 50, 0.06);
+  color: var(--ink);
+  line-height: 1.7;
+}
+
+/* 多分类角标：主分类之外还有几个 */
+.book__cat--more {
+  left: auto;
+  right: 6px;
+  background: rgba(40, 34, 24, 0.62);
+}
+
+/* 侧栏搜索条：批注一多就靠它找（B-008） */
+.sidebar__search {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px 0;
+}
+
+.sidebar__search .input {
+  flex: 1;
+  min-width: 0;
+}
+
+.sidebar__hint {
+  margin: 0 0 6px;
+  color: var(--ink-faint);
+  font-family: var(--font-aux);
+  font-size: 11.5px;
+}
+
+/* 失效锚点提示：赭色小条，不抢正文 */
+.card__health {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0 2px;
+  padding: 4px 6px;
+  border-radius: var(--radius);
+  font-family: var(--font-aux);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.card__health--lost {
+  background: rgba(154, 70, 50, 0.09);
+  color: var(--health-lost);
+}
+
+.card__health--moved {
+  background: rgba(140, 98, 57, 0.1);
+  color: var(--health-moved);
+}
+
+.card__health-mark {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  font-size: 10px;
+}
+
+.card__health .btn {
+  margin-left: auto;
+}
+
+/* 跨页拖选时页角落一句提示：邻页选中没有预览框，靠这行字让人知道选上了 */
+.pdf-drag-hint {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  padding: 3px 8px;
+  border-radius: var(--radius);
+  background: rgba(40, 34, 24, 0.72);
+  color: var(--paper-cream-soft);
+  font-family: var(--font-aux);
+  font-size: 11.5px;
+  pointer-events: none;
+}
+
+/* 拖拽层可聚焦（键盘选择），聚焦时给一圈极淡的提示，不打扰阅读 */
+.pdf-drag-layer:focus-visible {
+  outline: 1px solid rgba(154, 70, 50, 0.45);
+  outline-offset: -1px;
+}
+
+/* 手型触摸的长按落点圈：500ms 判定期里屏幕不能毫无动静（D-134） */
+.pdf-press-ring {
+  position: absolute;
+  width: 32px;
+  height: 32px;
+  margin: -16px 0 0 -16px;
+  border-radius: 50%;
+  border: 2px solid var(--focus-ring);
+  background: var(--selection-bg);
+  pointer-events: none;
+  animation: pdf-press-ring 500ms ease-out forwards;
+}
+
+@keyframes pdf-press-ring {
+  from {
+    transform: scale(0.35);
+    opacity: 0.95;
+  }
+  to {
+    transform: scale(1);
+    opacity: 0.4;
+  }
+}
+
+/* ===== 右起阅读：书耳、朱印与书口线换到右缘（B-053） =====
+   竖排中文书从右往左翻，书口在书的右缘；元素不跟着走会像装订反了。 */
+.reader--rtl .reader__ear {
+  left: auto;
+  right: 6px;
+  border-right: 0;
+  border-left: 1px solid rgba(120, 98, 56, 0.14);
+  background-image: linear-gradient(270deg, rgba(255, 253, 245, 0.5), rgba(255, 253, 245, 0.16));
+}
+
+.reader--rtl.reader--night .reader__ear {
+  border-left-color: rgba(255, 246, 224, 0.1);
+  background-image: linear-gradient(270deg, rgba(255, 246, 224, 0.06), rgba(255, 246, 224, 0.02));
+}
+
+.reader--rtl .reader__main::before {
+  left: auto;
+  right: 8px;
+}
+
+.reader--rtl .reader__main::after {
+  left: auto;
+  right: 47px;
+}
+
+/* ===== 书耳题名过长：向下续排并渐隐，而不是一刀裁断（B-059） ===== */
+.reader__ear-title {
+  white-space: normal;
+  overflow: hidden;
+  text-overflow: clip;
+  -webkit-mask-image: linear-gradient(180deg, var(--black) 0 78%, transparent 100%);
+  mask-image: linear-gradient(180deg, var(--black) 0 78%, transparent 100%);
+}
+
+/* ===== 对开两页尺寸不同：顶边对齐，底边用一道渐隐补齐（B-049） =====
+   横页与竖页成对时，底边不齐反而更像摊开的书；补一道很淡的阴影，避免看起来像错位。 */
+.pdf-sheet {
+  align-items: flex-start;
+}
+
+.pdf-sheet--uneven {
+  position: relative;
+}
+
+.pdf-sheet--uneven::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -10px;
+  height: 10px;
+  background: linear-gradient(180deg, rgba(60, 48, 30, 0.06), transparent);
+  pointer-events: none;
+}
+
+/* ===== 顶栏窄屏收纳（B-048）：≤760px 把词典/书籍信息/设置收进「更多」 =====
+   390px 视口下原来七个按钮把书名挤没，只能横向滑；收进菜单后书名与页码始终在。
+   桌面端也保留「更多」：导出（批注 / 录文）只在菜单里，藏掉按钮等于没有入口。 */
+.reader__more {
+  display: inline-flex;
+}
+
+.reader__more-menu {
+  display: block;
+  position: absolute;
+  right: 8px;
+  top: 46px;
+  z-index: 40;
+  min-width: 132px;
+}
+
+@media (max-width: 760px) {
+  .reader__bar .reader__btn--secondary {
+    display: none;
+  }
+
+  .reader__more {
+    display: inline-flex;
+  }
+
+  .reader__more-menu {
+    display: block;
+  }
+
+  .reader__bar {
+    gap: 6px;
+  }
+
+  .reader__title {
+    font-size: 13px;
+  }
+}
+
+/* 对开页码区间：紧跟「/ 总页数」，不占输入框 */
+.reader__range {
+  padding: 0 4px;
+  border-left: 1px solid var(--line);
+  margin-left: 2px;
+  color: var(--cord);
+  font-family: var(--font-aux);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+@media (max-width: 480px) {
+  .reader__range {
+    display: none;
+  }
+}
+
+/* ================= 阶段 8：案上简牍 —— 汗青 · 案牍 · 金书（D-080） =================
+   设计取向：汉代书案上的简册。只选一个方向——轻奢雅致，克制处极克制，特征处极明确。
+   画面分三层：漆案（底）→ 简册 / 纸页（中）→ 金线与朱印（点睛）。
+   色彩纪律：朱 = 器物的身份（印、编绳、书口线）；金 = 此刻的状态（当前标签、主按钮、焦点环、进度游标）。
+   金只做线与边，永远不做文字色——金在纸上达不到正文对比度。
+   正文与 PDF 画布周围仍然保持安静：新层全部是 1–3px 的线与低透明度的焦色，不铺纹理。 */
+
+/* 金 / 漆案 / 汗青色板已抽到 src/styles/tokens.primitive.css（--gold* / --lacquer* / --scorch / --smoke） */
+
+/* ---------- 书架 = 漆案：案面顶光、四角压暗、案沿漆色反上来 ---------- */
+.home {
+  position: relative;
+  background-color: var(--paper-tray-deep);
+  background-image:
+    radial-gradient(90% 60% at 50% -8%, rgba(255, 251, 236, 0.85), transparent 62%),
+    radial-gradient(120% 90% at 50% 50%, transparent 52%, rgba(47, 36, 24, 0.16) 100%),
+    linear-gradient(0deg, rgba(90, 42, 32, 0.18), transparent 22%),
+    radial-gradient(60% 50% at 0% 100%, rgba(90, 42, 32, 0.14), transparent 70%),
+    radial-gradient(60% 50% at 100% 100%, rgba(110, 127, 95, 0.1), transparent 70%),
+    var(--grain);
+  background-size:
+    100% 100%,
+    100% 100%,
+    100% 100%,
+    100% 100%,
+    100% 100%,
+    180px 180px;
+}
+
+/* 纸纤维压在整张案面上（含封面），与阅读区的 .reader::after 同一手感 */
+.home::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background-image: var(--grain);
+  background-size: 180px 180px;
+  opacity: 0.2;
+  mix-blend-mode: multiply;
+}
+
+/* 顶栏竹片在案面上投一道影子：案面从此有了「上」与「下」 */
+.home__bar {
+  z-index: 2;
+  box-shadow:
+    0 10px 18px -12px rgba(47, 36, 24, 0.5),
+    inset 0 -1px 0 rgba(var(--smoke), 0.08);
+}
+
+/* 案前缘：一道漆条，顶上压一线金——书架底部从此有了「桌沿」 */
+.home::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 7px;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(180deg, var(--lacquer-hi), var(--lacquer) 70%);
+  box-shadow:
+    0 -1px 0 rgba(233, 213, 154, 0.55),
+    0 -6px 12px -6px rgba(47, 36, 24, 0.45);
+}
+
+.shelf {
+  position: relative;
+  counter-reset: book;
+  padding-bottom: 64px;
+  scrollbar-color: rgba(176, 157, 118, 0.7) transparent;
+}
+
+.book {
+  counter-increment: book;
+}
+
+/* 视觉锚点：书架左侧一枚竖挂的竹签「藏书五卷」，与阅读区的书耳同一语言 */
+@supports selector(:has(*)) {
+  @media (min-width: 900px) {
+    .home:has(.book) .shelf {
+      padding-left: 78px;
+    }
+
+    .home:has(.book) .shelf::after {
+      content: '藏书 ' counter(book, cjk-decimal) ' 卷';
+      position: absolute;
+      left: 22px;
+      top: 28px;
+      width: 30px;
+      padding: 24px 0 20px;
+      writing-mode: vertical-rl;
+      text-orientation: upright;
+      font-family: var(--font-aux);
+      font-size: 12px;
+      line-height: 30px;
+      letter-spacing: 0.22em;
+      color: var(--ink-soft);
+      background-color: var(--paper-tray);
+      background-image:
+        linear-gradient(var(--cord), var(--cord)) 0 0 / 100% 3px no-repeat,
+        linear-gradient(var(--cord), var(--cord)) 0 100% / 100% 3px no-repeat,
+        var(--weave),
+        linear-gradient(180deg, rgba(233, 214, 160, 0.5), rgba(166, 111, 53, 0.22));
+      border: 1px solid var(--bamboo-line);
+      border-radius: 2px;
+      box-shadow:
+        inset 0 0 0 1px rgba(233, 213, 154, 0.4),
+        0 8px 16px -10px rgba(47, 36, 24, 0.55);
+      pointer-events: none;
+    }
+  }
+}
+
+.shelf--list .book--list:hover {
+  background: rgba(255, 252, 240, 0.55);
+  box-shadow: inset 2px 0 0 var(--gold);
+}
+
+/* 分类签：与竹签同一直角语言，不再用胶囊 */
+.chip {
+  border-radius: 2px;
+}
+
+.chip--on {
+  box-shadow: inset 0 0 0 1px rgba(233, 213, 154, 0.4);
+}
+
+/* 顶栏：一道汗青竹——上青下焦，节在等距处，底下压编绳与一线错金 */
+.home__bar,
+.reader__bar {
+  background-image:
+    repeating-linear-gradient(90deg, transparent 0 167px, rgba(96, 74, 42, 0.22) 167px 168px),
+    var(--weave),
+    linear-gradient(180deg, rgba(233, 214, 160, 0.55) 0%, rgba(251, 246, 233, 0) 38%, rgba(166, 111, 53, 0.16) 100%);
+  box-shadow: inset 0 -1px 0 rgba(var(--smoke), 0.08);
+}
+
+.home__bar::after,
+.reader__bar::after {
+  opacity: 1;
+  background:
+    repeating-linear-gradient(90deg, rgba(120, 96, 56, 0.22) 0 1px, transparent 1px 46px),
+    repeating-linear-gradient(90deg, rgba(154, 70, 50, 0.34) 0 2px, transparent 2px 34px),
+    linear-gradient(90deg, transparent, rgba(233, 213, 154, 0.7) 18%, rgba(233, 213, 154, 0.7) 82%, transparent) 0 100% / 100% 1px no-repeat;
+}
+
+/* 品牌：一枚藏书朱印压在竹片上，落印即入场 */
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  padding-left: 0;
+  font-size: 22px;
+  line-height: 1;
+  position: relative;
+}
+
+.brand::before {
+  content: '笺';
+  position: static;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  font-size: 16px;
+  line-height: 1;
+  letter-spacing: 0;
+  color: var(--ink-inverse);
+  text-shadow: 0 0 0.5px rgba(255, 240, 220, 0.8);
+  background-color: var(--cord-deep);
+  background-image: var(--grain);
+  background-size: 180px 180px;
+  background-blend-mode: multiply;
+  border-radius: 1px;
+  box-shadow:
+    inset 0 0 0 1px rgba(233, 213, 154, 0.6),
+    0 1px 3px rgba(70, 34, 20, 0.35);
+  transform: rotate(-1.6deg);
+  opacity: 0.94;
+}
+
+/* 书脊：白封面落在漆案上，影子带漆色；悬停抽出一截，边缘露一线金 */
+.book__cover {
+  box-shadow:
+    inset 1px 0 0 rgba(255, 255, 255, 0.5),
+    inset 3px 0 0 rgba(60, 45, 25, 0.12),
+    0 1px 2px rgba(56, 43, 22, 0.28),
+    0 12px 22px -12px rgba(47, 36, 24, 0.58);
+}
+
+.book--grid {
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease-out;
+}
+
+.book--grid:hover,
+.book--grid:focus-visible {
+  border-color: transparent;
+  transform: translateY(-3px);
+}
+
+.book--grid:hover .book__cover,
+.book--grid:focus-visible .book__cover {
+  transform: none;
+  box-shadow:
+    inset 1px 0 0 rgba(255, 255, 255, 0.5),
+    inset 3px 0 0 rgba(60, 45, 25, 0.12),
+    0 0 0 1px rgba(138, 106, 30, 0.5),
+    0 18px 28px -14px rgba(47, 36, 24, 0.62),
+    0 1px 2px rgba(56, 43, 22, 0.28);
+}
+
+.book--grid:focus-visible {
+  outline: 2px solid var(--gold-deep);
+  outline-offset: 3px;
+}
+
+.book:focus-visible .book__cover {
+  outline: none;
+}
+
+/* 空书架：一束泥金简——竹片染一层淡金，线稿仍是线稿 */
+.empty__mark {
+  color: var(--gold-deep);
+  opacity: 0.82;
+  filter: drop-shadow(0 1px 0 rgba(233, 213, 154, 0.7));
+}
+
+.empty__mark svg rect {
+  fill: rgba(184, 146, 47, 0.16);
+}
+
+/* 书签入场：依次落上案面（只动透明度，不动几何，批注脚本量到的盒子不会漂） */
+@media (prefers-reduced-motion: no-preference) {
+  .brand::before {
+    animation: seal-press 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
+  }
+
+  .shelf:not(.shelf--list) > .book {
+    animation: book-set 0.32s ease-out both;
+  }
+
+  .shelf:not(.shelf--list) > .book:nth-child(1) { animation-delay: 40ms; }
+  .shelf:not(.shelf--list) > .book:nth-child(2) { animation-delay: 90ms; }
+  .shelf:not(.shelf--list) > .book:nth-child(3) { animation-delay: 140ms; }
+  .shelf:not(.shelf--list) > .book:nth-child(4) { animation-delay: 190ms; }
+  .shelf:not(.shelf--list) > .book:nth-child(5) { animation-delay: 240ms; }
+  .shelf:not(.shelf--list) > .book:nth-child(n + 6) { animation-delay: 280ms; }
+}
+
+@keyframes seal-press {
+  from {
+    opacity: 0;
+    transform: rotate(-1.6deg) scale(1.18);
+  }
+  to {
+    opacity: 0.94;
+    transform: rotate(-1.6deg) scale(1);
+  }
+}
+
+@keyframes book-set {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* ---------- 阅读区：汗青竹帘 ---------- */
+/* 帘层独立于 .reader 的九层底纹之外，只负责「烤竹」：上青、中黄、下焦，内缘压暗，
+   帘与纸的交界压一线错金。它是 .reader__main 的绝对定位首子元素，不参与 flex 布局。 */
+.reader__curtain {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(180deg, rgba(233, 214, 160, 0.44) 0%, rgba(255, 251, 236, 0) 26%, rgba(166, 111, 53, 0) 54%, rgba(166, 111, 53, 0.36) 86%, rgba(var(--smoke), 0.42) 100%),
+    linear-gradient(90deg, transparent 58%, rgba(var(--smoke), 0.18)),
+    linear-gradient(180deg, rgba(233, 214, 160, 0.44) 0%, rgba(255, 251, 236, 0) 26%, rgba(166, 111, 53, 0) 54%, rgba(166, 111, 53, 0.36) 86%, rgba(var(--smoke), 0.42) 100%),
+    linear-gradient(270deg, transparent 58%, rgba(var(--smoke), 0.18)),
+    linear-gradient(180deg, transparent, rgba(233, 213, 154, 0.8) 10%, rgba(233, 213, 154, 0.8) 90%, transparent),
+    linear-gradient(180deg, transparent, rgba(233, 213, 154, 0.8) 10%, rgba(233, 213, 154, 0.8) 90%, transparent);
+  background-position:
+    left top,
+    left top,
+    right top,
+    right top,
+    left 51px top,
+    right 51px top;
+  background-size:
+    52px 100%,
+    52px 100%,
+    52px 100%,
+    52px 100%,
+    1px 100%,
+    1px 100%;
+  background-repeat: no-repeat;
+}
+
+.reader--night .reader__curtain {
+  background-image:
+    linear-gradient(180deg, rgba(255, 246, 224, 0.14) 0%, rgba(255, 246, 224, 0) 26%, rgba(166, 111, 53, 0) 54%, rgba(166, 111, 53, 0.2) 86%, rgba(0, 0, 0, 0.4) 100%),
+    linear-gradient(90deg, transparent 58%, rgba(0, 0, 0, 0.26)),
+    linear-gradient(180deg, rgba(255, 246, 224, 0.14) 0%, rgba(255, 246, 224, 0) 26%, rgba(166, 111, 53, 0) 54%, rgba(166, 111, 53, 0.2) 86%, rgba(0, 0, 0, 0.4) 100%),
+    linear-gradient(270deg, transparent 58%, rgba(0, 0, 0, 0.26)),
+    linear-gradient(180deg, transparent, rgba(233, 213, 154, 0.34) 10%, rgba(233, 213, 154, 0.34) 90%, transparent),
+    linear-gradient(180deg, transparent, rgba(233, 213, 154, 0.34) 10%, rgba(233, 213, 154, 0.34) 90%, transparent);
+}
+
+/* ---------- 朱印：错金内框 ---------- */
+.reader__main::before {
+  width: 32px;
+  height: 32px;
+  font-size: 18px;
+  box-shadow:
+    inset 0 0 0 1px rgba(233, 213, 154, 0.6),
+    0 1px 4px rgba(70, 34, 20, 0.32);
+}
+
+/* ---------- 书口线：朱线走到哪，一枚金珠停在哪 ---------- */
+.reader__main::after {
+  left: 43px;
+  width: 8px;
+  background:
+    radial-gradient(circle at 50% 50%, var(--gold-glow) 0 1.2px, var(--gold) 1.6px 2.6px, var(--gold-deep) 2.6px 3.2px, transparent 3.4px) 50% calc(var(--read) - 4px) / 8px 8px no-repeat,
+    linear-gradient(180deg, var(--cord) 0 var(--read), rgba(154, 70, 50, 0.14) var(--read) 100%) 50% 0 / 2px 100% no-repeat;
+  opacity: 0.72;
+}
+
+.reader--night .reader__main::after {
+  opacity: 0.62;
+}
+
+.reader--rtl .reader__main::after {
+  left: auto;
+  right: 43px;
+}
+
+/* ---------- 标签栏：签匣压暗，当前签子挂一道金 ---------- */
+.tabbar {
+  background-color: var(--paper-bar);
+  background-image:
+    var(--weave),
+    linear-gradient(180deg, rgba(var(--smoke), 0.1), transparent 30%);
+  box-shadow: inset 0 6px 10px -8px rgba(47, 36, 24, 0.45);
+  scrollbar-color: rgba(176, 157, 118, 0.7) transparent;
+}
+
+.tab--active {
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.7) inset,
+    0 -2px 0 var(--gold) inset;
+}
+
+.tab--active .tab__dot {
+  background: var(--gold-deep);
+}
+
+/* ---------- 金书：主按钮错金内线，面板与案牍错金内框 ---------- */
+.btn--primary {
+  box-shadow:
+    inset 0 0 0 1px rgba(233, 213, 154, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 1px 2px rgba(47, 36, 24, 0.25);
+}
+
+.btn--primary:hover {
+  box-shadow:
+    inset 0 0 0 1px rgba(233, 213, 154, 0.52),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 1px 2px rgba(47, 36, 24, 0.25);
+}
+
+.settings,
+.sel-menu,
+.meta-dialog__box {
+  box-shadow:
+    inset 0 0 0 1px rgba(233, 213, 154, 0.55),
+    0 14px 34px -12px rgba(47, 36, 24, 0.45);
+}
+
+/* 案牍：文书压在漆案上——底色沉下去，抬头是一道汗青竹片，片下压金线 */
+.meta-dialog {
+  background: rgba(47, 36, 24, 0.42);
+}
+
+.meta-dialog__bar {
+  background-image:
+    var(--weave),
+    linear-gradient(180deg, rgba(233, 214, 160, 0.5), rgba(251, 246, 233, 0) 60%, rgba(166, 111, 53, 0.14));
+  box-shadow: 0 1px 0 rgba(233, 213, 154, 0.6);
+}
+
+.meta-dialog__title {
+  letter-spacing: 0.12em;
+}
+
+/* 侧栏、目录、手绘面板：内缘一道金线，把面板从纸面上「裁」出来 */
+.toc,
+.ink-panel {
+  box-shadow: inset 1px 0 0 rgba(233, 213, 154, 0.45);
+}
+
+.sidebar__body,
+.toc__body,
+.ink-panel__body,
+.settings {
+  scrollbar-color: rgba(176, 157, 118, 0.7) transparent;
+}
+
+/* ---------- 焦点环：金色，状态色统一 ---------- */
+:where(.btn, .seg__btn, .tab, .tab__close, .menu__item, .chip, .card__cat, .card__jump):focus-visible,
+.switch input:focus-visible + .switch__track,
+.color-wheel__sv:focus-visible,
+.color-wheel__hue:focus-visible {
+  outline: 2px solid var(--gold-deep);
+  outline-offset: 2px;
+}
+
+.input:focus,
+textarea.input:focus {
+  outline: 1px solid var(--gold-deep);
+  outline-offset: 0;
+}
+
+/* ---------- 窄屏：案沿变薄，帘层照旧让位 ---------- */
+@media (max-width: 720px) {
+  .reader__curtain {
+    display: none;
+  }
+
+  /* 帘层让位后，那 52px 的留白也该跟着让（D-093）：
+     否则 390px 的手机上页面只剩 278px 宽（左右各空 56px），
+     字小到看不清，补字模式虚化之后整页就像一片背景。
+     左右收到 12px；上下仍是 56px，与 PdfView 的 PAGE_PADDING 一致
+     （滚动定位按它算，改小了跳页会偏）。 */
+  .pdf-scroll {
+    padding: 56px 12px;
+    gap: 12px;
+  }
+}
+
+@media (max-width: 640px) {
+  .home::after {
+    height: 4px;
+    box-shadow: 0 -1px 0 rgba(233, 213, 154, 0.55);
+  }
+
+  .shelf {
+    padding-bottom: 40px;
+  }
+
+  .brand {
+    font-size: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand::before,
+  .shelf > .book {
+    animation: none;
+  }
+
+  .book--grid,
+  .book__cover {
+    transition: none;
+  }
+}
+
+/* ================= 阶段 9：补字、缩放条、手绘改版与自动保存（D-087 ~ D-092） =================
+   只加必要的东西：色环、两条滑杆、补字层的虚化与虚线、正文左下角的缩放条。
+   仍然是「竹纸 + 墨 + 一线金」的配色，不引入新的纹理与阴影语言。 */
+
+/* ---------- 滑杆：三处新滑杆（粗细 / 不透明度 / 压感强度 / 缩放）统一手感 ---------- */
+input[type='range'] {
+  accent-color: var(--cord);
+  height: 18px;
+  cursor: pointer;
+}
+
+.ink-panel__slider {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 11.5px;
+  color: var(--ink-faint);
+}
+
+.ink-panel__slider > span {
+  flex: none;
+  min-width: 56px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ink-panel__slider > input {
+  flex: 1;
+  min-width: 0;
+}
+
+/* 挡位：细 / 中 / 粗，只是参考点，滑杆才是真正的控制 */
+.ink-panel__chips {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.ink-panel__chip {
+  padding: 2px 10px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--paper);
+  color: var(--ink-soft);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  cursor: pointer;
+  transition: border-color 0.12s, color 0.12s;
+}
+
+.ink-panel__chip:hover {
+  border-color: var(--bamboo-line);
+  color: var(--ink);
+}
+
+.ink-panel__chip--on {
+  border-color: var(--gold-deep);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px rgba(233, 213, 154, 0.7);
+}
+
+.ink-panel__value {
+  margin-left: auto;
+  color: var(--ink-faint);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 色环（D-087）：外环色相 + 内圈饱和/明度 ---------- */
+.color-ring {
+  position: relative;
+  width: 100%;
+  max-width: 164px;
+  aspect-ratio: 1;
+  margin: 10px auto 2px;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+/* 环画在伪元素上：mask 只作用于这一层，不会把中间的方块与滑块一起挖掉 */
+.color-ring::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    var(--hue-ring)
+  );
+  /* closest-side：百分比以半宽为 100%，空心半径才是可预期的 64% */
+  -webkit-mask: radial-gradient(circle closest-side at 50% 50%, transparent 0 64%, var(--black) 64.5%);
+  mask: radial-gradient(circle closest-side at 50% 50%, transparent 0 64%, var(--black) 64.5%);
+}
+
+.color-ring__thumb {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border-radius: 50%;
+  border: 2px solid var(--white);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.42);
+  pointer-events: none;
+}
+
+/* 内圈：饱和/明度方块，位置由组件用 inset 给（与外环留出的空心对齐） */
+.color-ring__sv {
+  position: absolute;
+  height: auto;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28);
+}
+
+.color-ring:focus-visible {
+  outline: 2px solid var(--gold-deep);
+  outline-offset: 3px;
+  border-radius: 50%;
+}
+
+/* ---------- 补字层（D-090）：整页虚化 + 虚线框 ---------- */
+.pdf-page--text-edit {
+  cursor: crosshair;
+}
+
+.pdf-textedit {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.pdf-textedit__veil {
+  position: absolute;
+  inset: 0;
+  /* backdrop-filter 会把这一层提升为独立的合成层，Chromium 下它连后来的兄弟节点
+     一起压住（虚线框会整片消失）。所以这里显式给 z-index，让文字项与框都在它之上。 */
+  z-index: 0;
+  background: rgba(26, 21, 14, 0.32);
+  backdrop-filter: blur(2.5px) saturate(0.9);
+}
+
+.pdf-page--night .pdf-textedit__veil {
+  background: rgba(0, 0, 0, 0.46);
+}
+
+.pdf-textedit__items {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+}
+
+.pdf-textedit__item {
+  fill: rgba(255, 255, 255, 0.06);
+  stroke: rgba(127, 208, 198, 0.95);
+  stroke-width: 1;
+  stroke-dasharray: 3 2;
+  vector-effect: non-scaling-stroke;
+  cursor: pointer;
+}
+
+.pdf-textedit__item:hover {
+  fill: rgba(47, 111, 115, 0.22);
+}
+
+.pdf-textedit__item--off {
+  fill: rgba(178, 58, 46, 0.42);
+  stroke: rgba(226, 112, 92, 0.95);
+}
+
+.pdf-textedit__box {
+  position: absolute;
+  z-index: 2;
+  border: 1px dashed rgba(233, 213, 154, 0.95);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.pdf-textedit__box-open {
+  width: 100%;
+  height: 100%;
+  padding: 0 2px;
+  border: 0;
+  background: none;
+  /* 字不显色（D-093）：补的是文字层，纸面上那个字已经在了，画出来就是重影。
+     框仍然可点（点开即编辑），全文在 title 里，悬停可核对。 */
+  color: transparent;
+  font-family: var(--font-serif);
+  font-size: 12px;
+  text-align: left;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  cursor: text;
+}
+
+.pdf-textedit__box-del {
+  position: absolute;
+  top: -9px;
+  right: -9px;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--paper-raised);
+  color: var(--ink-soft);
+  font-size: 11px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.pdf-textedit__marquee {
+  position: absolute;
+  z-index: 3;
+  border: 1px dashed var(--cord);
+  background: rgba(47, 111, 115, 0.14);
+  pointer-events: none;
+}
+
+.pdf-textedit__input {
+  position: absolute;
+  z-index: 4;
+  padding: 2px 4px;
+  border: 1px solid var(--gold);
+  border-radius: 2px;
+  background: var(--paper-raised);
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 13px;
+  line-height: 1.45;
+  resize: none;
+  box-shadow: 0 8px 20px -12px rgba(40, 30, 16, 0.75);
+}
+
+/* 补上去的字：**不画出来**（D-093）。
+   补字补的是「文字层」，不是纸面——扫描件里那个字本来就在图上，再画一遍就是重影；
+   所以这里只占位不显色，选得中、批注得了、检索得到，但眼睛看不见。
+   要临时核对补了什么，进补字模式点一下那块虚线框即可（标题栏里也有全文）。 */
+.pdf-patchtext {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.pdf-patchtext > span {
+  position: absolute;
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  color: transparent;
+  font-family: var(--font-serif);
+}
+
+/* 补字模式的说明条：与 OCR 说明条同一套版式，落在页顶留白里 */
+.textedit-bar {
+  position: absolute;
+  /* 用 left/right + margin auto 居中，而不是 left:50% + translateX：
+     后者是「收缩包裹」宽度，窄屏下说明文字会被两个按钮挤成一条竖排（实测 23px 宽、581px 高）。 */
+  left: 8px;
+  right: 8px;
+  top: 10px;
+  z-index: 20;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 640px;
+  padding: 6px 10px 6px 8px;
+  border: 1px solid var(--bamboo-line);
+  border-radius: 2px;
+  background-color: var(--paper-raised);
+  background-image: var(--weave);
+  box-shadow: 0 6px 18px -12px rgba(52, 40, 20, 0.5);
+  font-family: var(--font-aux);
+}
+
+.textedit-bar__mark {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-serif);
+  font-size: 13px;
+  color: var(--ink-inverse);
+  background: var(--explain);
+  border-radius: 1px;
+}
+
+.textedit-bar__text {
+  /* 基准宽度 9em：空间不够时先折行，不让它塌成一列竖排 */
+  flex: 1 1 9em;
+  min-width: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.textedit-bar__short {
+  display: none;
+}
+
+/* 窄屏：说明条压成一行（D-093）。页顶就这么点地方，多一行就少一行正文。 */
+@media (max-width: 520px) {
+  .textedit-bar {
+    top: 6px;
+    left: 6px;
+    right: 6px;
+    gap: 6px;
+    padding: 4px 6px 4px 5px;
+  }
+
+  .textedit-bar__long {
+    display: none;
+  }
+
+  .textedit-bar__short {
+    display: inline;
+  }
+
+  .textedit-bar__text {
+    font-size: 11.5px;
+    line-height: 1.4;
+  }
+
+  .textedit-bar__mark {
+    width: 18px;
+    height: 18px;
+    font-size: 11.5px;
+  }
+}
+
+/* ---------- 缩放条（D-091 / D-093）：案上的一把黄杨木尺 ---------- */
+/* 为什么做成木尺：缩放本来就是「量」的动作，尺是案上最自然的量具，
+   和漆案、竹帘、朱印同属一套器物语言。刻度不是装饰——它把「50%–400%」
+   这段区间变成看得见的长度，游标走到哪里，读者心里有数。
+   木纹与刻度全部用 CSS 渐变画（无位图素材）：离线可用、任意 DPR 都清晰、零字节。 */
+.zoom-bar {
+  position: absolute;
+  /* 60px 让开左侧 52px 的汗青竹帘与 43px 那道书口朱线：尺子是不透明的，
+     压在朱线上会把「线走到哪、金珠停在哪」的进度隐喻切断。 */
+  left: 60px;
+  bottom: 12px;
+  z-index: 18;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 30px;
+  padding: 0 5px 0 3px;
+  border: 1px solid var(--boxwood-edge);
+  border-radius: 3px;
+  /* 尺身：黄杨木。上缘一线高光（打磨过）、下缘压暗（落在案上的影），
+     斜向极淡的木纹，密度低到只在侧光下才看得出 */
+  background-color: var(--boxwood-base);
+  background-image:
+    var(--boxwood-grain),
+    var(--boxwood-body);
+  box-shadow: var(--boxwood-shadow);
+}
+
+.zoom-bar__step {
+  width: 18px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background: none;
+  /* 刻字色：比木色深两档，加一道朝上的高光就成了「压印」而不是「写字」 */
+  color: var(--boxwood-carve);
+  font-family: var(--font-aux);
+  font-size: 13px;
+  line-height: 1;
+  text-shadow: var(--boxwood-carve-shadow);
+  cursor: pointer;
+}
+
+.zoom-bar__step:hover:not(:disabled) {
+  color: var(--boxwood-carve-deep);
+  background: var(--boxwood-carve-hover);
+}
+
+.zoom-bar__step:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.zoom-bar__slider {
+  width: 96px;
+  height: 24px;
+  margin: 0;
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: ew-resize;
+}
+
+/* 刻度：小格 6px（短，从尺的下缘往上长 6px）、五小格为一寸 30px（长 12px、更深）。
+   注意 background-size 的宽度必须写 auto 而不是 100%——写 100% 会把渐变按元素宽度
+   重新缩放，刻度的间距就不再是写的那个像素值（实测 7px 被拉成 12px）。 */
+.zoom-bar__slider::-webkit-slider-runnable-track {
+  height: 20px;
+  border-radius: 1px;
+  background-color: transparent;
+  background-image:
+    var(--tick-minor),
+    var(--tick-major),
+    var(--tick-sheen);
+  background-size:
+    auto 6px,
+    auto 12px,
+    100% 100%;
+  background-position:
+    0 100%,
+    0 100%,
+    0 0;
+  background-repeat: no-repeat;
+}
+
+/* 游标：一枚小铜块，中间一道深线指刻度（金 = 此刻状态，正好对上设计纪律） */
+.zoom-bar__slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 10px;
+  height: 24px;
+  margin-top: -2px;
+  border: 1px solid var(--brass-edge);
+  border-radius: 1px;
+  background-color: var(--brass-base);
+  background-image:
+    linear-gradient(90deg, transparent 0 4px, var(--brass-notch) 4px 6px, transparent 6px),
+    var(--brass-body);
+  box-shadow: var(--brass-shadow);
+  cursor: ew-resize;
+}
+
+/* Firefox 兜底：尺身与游标同款，刻度退化为一条细线（不值得为它再写两套渐变） */
+.zoom-bar__slider::-moz-range-track {
+  height: 20px;
+  background: var(--tick-track-moz);
+}
+
+.zoom-bar__slider::-moz-range-thumb {
+  width: 9px;
+  height: 22px;
+  border: 1px solid var(--brass-edge);
+  border-radius: 1px;
+  background: var(--brass-body-moz);
+}
+
+/* 读数：一小块错金刻度牌，数字仍是墨色（金不做文字色） */
+.zoom-bar__value {
+  min-width: 44px;
+  height: 22px;
+  padding: 0 4px;
+  border: 1px solid var(--brass-plate-border);
+  border-radius: 1px;
+  background: var(--brass-plate-body);
+  color: var(--brass-plate-ink);
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  text-shadow: var(--brass-plate-shadow);
+  cursor: pointer;
+}
+
+.zoom-bar__value:hover {
+  color: var(--cord);
+  border-color: var(--gold-deep);
+}
+
+@media (max-width: 640px) {
+  .zoom-bar {
+    left: 6px;
+    bottom: 8px;
+  }
+
+  .zoom-bar__slider {
+    width: 64px;
+  }
+}
+
+/* ---------- 批注自动保存（D-092）：只在编辑态出现的一行小字 ---------- */
+.card__autosave {
+  margin-left: auto;
+  align-self: center;
+  color: var(--ink-faint);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+
+.card__autosave--on {
+  color: var(--accent);
+}
+
+/* ---------- 窄屏收紧（D-093）：320px 也不横滚 ---------- */
+/* 手机竖屏顶栏要塞下：书架 / 页码 / 目录 / 批注 / 手绘 / 补字 / 更多。
+   实测 390px 刚好、360px 溢出 24px、320px 溢出 64px；这里靠「字号降半档 +
+   页码框收窄 + 藏掉总页数」省出 80px 左右，一次解决「排版异常」与「横拖闪动」。 */
+@media (max-width: 480px) {
+  .reader__bar {
+    gap: 3px;
+    padding: 5px 6px;
+  }
+
+  .reader__bar .btn {
+    padding: 4px 6px;
+    font-size: 12.5px;
+    letter-spacing: 0;
+  }
+
+  .reader__pager {
+    gap: 3px;
+  }
+
+  .input--page {
+    width: 40px;
+    padding: 3px 2px;
+    font-size: 12.5px;
+  }
+
+  /* 总页数藏起来：页码框旁边那一截「/ 5」最占地方，而它几乎不承担操作 */
+  .reader__total {
+    display: none;
+  }
+
+  .reader__sep {
+    display: none;
+  }
+}
+
+/* ===================================================================
+   阶段 11（P4 同步）：设置弹层里的几行附属元素
+   只补 meta-dialog 没覆盖的三处：勾选项、设备号那行、状态行。
+   =================================================================== */
+.sync-dialog__check {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.sync-dialog__check input {
+  margin-top: 2px;
+  accent-color: var(--accent-primary);
+}
+
+.sync-dialog__meta {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.sync-dialog__meta code {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  color: var(--text-secondary);
+}
+
+.sync-dialog__status {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: var(--radius);
+  background: var(--surface-raised);
+  border: 1px solid var(--border-subtle);
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+
+.sync-dialog__status--error {
+  border-color: var(--state-danger);
+  color: var(--state-danger);
+}
+
+/* ==========================================================================
+   阶段 13：走查细节（B-096…B-103）
+   都是「不修也能用，修完才像成品」的一层：不改模型、不改数据，只改眼睛与手指。
+   ========================================================================== */
+
+/* ---------- 1. 缩放条不再压正文（B-099）----------
+   木尺是案上的量具，它该躺在案面上，不该躺在纸上。做法是给正文区留一条
+   44px 的案面窄带（尺高 30 + 距底 12），尺子落进带里，字再也不会从尺下穿过。
+   为什么不用「悬停才展开」：触屏没有 hover，且缩小可点区域会牺牲可发现性。 */
+.pdf-view,
+.docx-view {
+  padding-bottom: 44px;
+}
+
+/* ---------- 2. 夜读下的页边界（B-097）----------
+   夜读是给整页上 invert(0.92) 的滤镜：纸变墨、墨变纸。副作用是页边与案面
+   亮度几乎相同，滚动时看不出「这页到哪儿了」。加一道 1px 描边与极淡外扩。
+   注意这里必须写**深色**：滤镜会把深色反成亮色，写成亮色反而看不见。 */
+.pdf-page--night {
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.5),
+    0 0 0 2px rgba(0, 0, 0, 0.16),
+    0 16px 30px -22px rgba(0, 0, 0, 0.9);
+}
+
+/* ---------- 3. 批注引文（B-100）----------
+   侧栏 240px 里 12px 的引文四行读起来费眼；而且旧规则用 max-height 4.6em 硬裁，
+   会从行中间切断（半截字比字小更难看）。改成 13px + 行高放宽 + 四行省略号。 */
+.card__quote {
+  font-size: 13px;
+  line-height: 1.78;
+  color: var(--ink-soft);
+  max-height: none;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+  overflow: hidden;
+}
+
+/* ---------- 4. 手型的第一次提示（B-101）----------
+   默认工具是手型：拖空白平移、拖文字选字。这条规则第一天最反直觉，
+   但看一次就懂，所以只挂一次（localStorage 记住），12 秒自己收走。 */
+.reader__hintwrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.reader__hint {
+  position: absolute;
+  top: calc(100% + 9px);
+  left: 50%;
+  z-index: 40;
+  width: max-content;
+  max-width: 260px;
+  padding: 7px 26px 7px 10px;
+  white-space: nowrap;
+  border: 1px solid var(--bamboo-line);
+  border-radius: 2px;
+  background-color: var(--paper-raised);
+  background-image: var(--grain);
+  background-size: 180px 180px;
+  background-blend-mode: multiply;
+  box-shadow: 0 12px 24px -16px rgba(58, 43, 22, 0.7);
+  color: var(--ink-soft);
+  font-family: var(--font-aux);
+  font-size: 12px;
+  line-height: 1.55;
+  letter-spacing: 0.02em;
+  transform: translateX(-50%);
+  animation: reader-hint-in 0.26s ease-out both;
+  pointer-events: auto;
+}
+
+/* 指向按钮的小尖：两笔，一笔描边一笔填色，免得上缘漏一条深线 */
+.reader__hint::before,
+.reader__hint::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.reader__hint::before {
+  top: 0;
+  background: var(--bamboo-line);
+}
+
+.reader__hint::after {
+  top: 0.6px;
+  background: var(--paper-raised);
+}
+
+.reader__hint-close {
+  position: absolute;
+  top: 1px;
+  right: 3px;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-faint);
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.reader__hint-close:hover {
+  color: var(--cord);
+}
+
+@keyframes reader-hint-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -4px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+/* ---------- 5. DOCX 篇首（B-102）----------
+   「0%」在阅读器里像是「没加载出来」；篇首本就是阅读位置，写清楚比写数字诚实。 */
+.reader__total--head {
+  letter-spacing: 0.12em;
+  color: var(--ink-soft);
+}
+
+/* 窄屏：尺子仍落在案面带上，只是带子随之下移，别再叠一层 padding */
+@media (max-width: 640px) {
+  .pdf-view,
+  .docx-view {
+    padding-bottom: 40px;
+  }
+
+  .zoom-bar {
+    bottom: 8px;
+  }
+}
+
+/* ≤760px 时「手型」按钮本身收进了「更多」，气泡没有可指的锚点，一并收起 */
+@media (max-width: 760px) {
+  .reader__hintwrap {
+    display: none;
+  }
+}
+
+/* 窄屏上「手型」按钮已经贴到右边：气泡改右对齐，否则会顶出屏幕 */
+@media (max-width: 900px) {
+  .reader__hint {
+    left: auto;
+    right: -4px;
+    max-width: 220px;
+    white-space: normal;
+    transform: none;
+    animation-name: reader-hint-in-right;
+  }
+
+  .reader__hint::before,
+  .reader__hint::after {
+    left: auto;
+    right: 14px;
+    transform: translate(0, -50%) rotate(45deg);
+  }
+
+  @keyframes reader-hint-in-right {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+/* 字段内的「输入框 + 提示」竖排容器：提示落到输入框下面，不与标签抢那一行 */
+.meta-dialog__field > .meta-dialog__control {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+  width: auto;
+  min-width: 0;
+}
+
+.meta-dialog__control .field__hint {
+  color: var(--ink-faint);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+/* ---------- 触屏：把手指够不着的点按目标放大（D-134） ----------
+   桌面那套尺寸是给鼠标的：木尺的 ＋/− 只有 18×22、标签页的 × 只有 16px 字、
+   选区菜单的关闭钮 20×20。手指按上去十次里错三次，而且错了就翻页 / 关标签。
+   只在粗指针设备上放大，鼠标端的手感不动。 */
+@media (pointer: coarse) {
+  .zoom-bar {
+    height: 36px;
+    bottom: 4px;
+    padding: 0 6px 0 4px;
+    gap: 4px;
+  }
+
+  .zoom-bar__step {
+    width: 30px;
+    height: 30px;
+    font-size: 15px;
+  }
+
+  .zoom-bar__slider {
+    height: 30px;
+  }
+
+  .zoom-bar__slider::-webkit-slider-thumb {
+    width: 14px;
+    height: 28px;
+    margin-top: -4px;
+  }
+
+  .zoom-bar__value {
+    min-width: 48px;
+    height: 28px;
+    font-size: 12px;
+  }
+
+  .btn--mini {
+    padding: 8px 12px;
+    font-size: 13px;
+  }
+
+  .chip {
+    padding: 7px 12px;
+  }
+
+  .tab__close {
+    padding: 6px 10px;
+    font-size: 18px;
+  }
+
+  .sel-menu__close {
+    width: 32px;
+    height: 32px;
+    font-size: 18px;
+  }
+}
+
+@media (pointer: coarse) and (max-width: 640px) {
+  .zoom-bar {
+    left: 6px;
+    bottom: 4px;
+  }
+}

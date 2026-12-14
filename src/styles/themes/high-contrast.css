@@ -1,0 +1,139 @@
+/* ==========================================================================
+   主题：高对比（`data-theme="hc"`）—— 强光、老花、投影仪场景。
+   不只是换色：线与焦点环加粗到 2px，阴影全部去掉（阴影在强对比下只会糊边）。
+   ========================================================================== */
+
+[data-theme='hc'] {
+  --paper: #fffdf5;
+  --paper-deep: #f2ecdc;
+  --paper-raised: #ffffff;
+  --paper-warm: #ffffff;
+  --paper-cool: #f0ead8;
+  --paper-bar: #ffffff;
+
+  --ink: #000000;
+  --ink-soft: #1a1a1a;
+  --ink-faint: #3d3d3d;
+  --ink-inverse: #ffffff;
+
+  --line: #000000;
+  --line-strong: #000000;
+  --accent: #0b4f3c;
+
+  --bamboo: #ffffff;
+  --bamboo-deep: #f2ecdc;
+  --bamboo-line: #000000;
+  --bamboo-edge: #000000;
+  --bamboo-green: #0b4f3c;
+
+  --cord: #8a1c0c;
+  --cord-deep: #8a1c0c;
+  --cord-dark: #6f1408;
+  --cord-darker: #520e05;
+
+  --gold: #6b4a00;
+  --gold-deep: #4a3200;
+  --gold-light: #8a6a00;
+
+  --scorch: #6b3a00;
+  --smoke: 0, 0, 0;
+  --shadow-rgb: 0, 0, 0;
+  --shadow-rgb-warm: 0, 0, 0;
+
+  /* 阴影一律去掉：强对比下投影等于糊边 */
+  --p-shadow-page: none;
+  --p-shadow-panel: none;
+  --p-shadow-float: none;
+
+  /* 线与焦点环加粗（组件按 var 取值的地方自动跟随） */
+  --btn-border: 2px solid #000000;
+  --panel-border: 2px solid #000000;
+  --menu-border: 2px solid #000000;
+  --bar-border: 2px solid #000000;
+  --card-border: 2px solid #000000;
+
+  /* ---------- 器物：高对比下退化成线框 ----------
+     木纹、铜色与投影在强光 / 投影仪下只会糊边：尺身留白底黑边，刻度与游标留黑线。 */
+  --boxwood-edge: #000000;
+  --boxwood-base: #ffffff;
+  --boxwood-body: none;
+  --boxwood-grain: none;
+  --boxwood-shadow: none;
+  --boxwood-carve: #000000;
+  --boxwood-carve-deep: #000000;
+  --boxwood-carve-shadow: none;
+  --boxwood-carve-hover: rgba(0, 0, 0, 0.12);
+  --tick-minor: repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.55) 0 1px, transparent 1px 6px);
+  --tick-major: repeating-linear-gradient(90deg, #000000 0 1px, transparent 1px 30px);
+  --tick-sheen: none;
+  --tick-track-moz: rgba(0, 0, 0, 0.12);
+  --brass-edge: #000000;
+  --brass-base: #ffffff;
+  --brass-notch: #000000;
+  --brass-body: none;
+  --brass-body-moz: none;
+  --brass-shadow: none;
+  --brass-plate-border: #000000;
+  --brass-plate-body: none;
+  --brass-plate-ink: #000000;
+  --brass-plate-shadow: none;
+
+  --health-lost: #8a1c0c;
+  --health-moved: #6b3a00;
+}
+
+/* 强对比下装饰即噪声：顶光、压边、纸纤维全部撤掉，留纯白底与黑线。
+   这不是「换色」，是同一套组件在无障碍场景下的形态差异，所以写在主题层。 */
+[data-theme='hc'] body,
+[data-theme='hc'] .home,
+[data-theme='hc'] .reader {
+  background-image: none;
+  background-color: #fffdf5;
+}
+
+[data-theme='hc'] .home::before,
+[data-theme='hc'] .reader::after,
+[data-theme='hc'] .reader__curtain {
+  display: none;
+}
+
+[data-theme='hc'] .home__bar,
+[data-theme='hc'] .reader__bar,
+[data-theme='hc'] .dict__bar,
+[data-theme='hc'] .tabbar {
+  background-image: none;
+  background-color: #ffffff;
+}
+
+/* 木尺是器物，自身只有 1px 边；高对比下按同一纪律加粗到 2px */
+[data-theme='hc'] .zoom-bar {
+  border-width: 2px;
+}
+
+/* 书页：纸色主题里页面上叠着一层米黄（multiply）与四边压暗，高对比下都是噪声——
+   撤掉，页面白底 + 2px 黑边，页与页之间靠边线区分而不是靠阴影。 */
+[data-theme='hc'] .pdf-page,
+[data-theme='hc'] .pdf-sheet > .pdf-page + .pdf-page {
+  box-shadow: none;
+  outline: 2px solid #000000;
+  outline-offset: -2px;
+}
+
+[data-theme='hc'] .pdf-page::before,
+[data-theme='hc'] .pdf-page::after {
+  display: none;
+}
+
+/* 书页：纸色主题里页面上叠着一层米黄（multiply）与四边压暗，高对比下都是噪声——
+   撤掉，页面白底 + 2px 黑边，页与页之间靠边线区分而不是靠阴影。 */
+[data-theme='hc'] .pdf-page,
+[data-theme='hc'] .pdf-sheet > .pdf-page + .pdf-page {
+  box-shadow: none;
+  outline: 2px solid #000000;
+  outline-offset: -2px;
+}
+
+[data-theme='hc'] .pdf-page::before,
+[data-theme='hc'] .pdf-page::after {
+  display: none;
+}
